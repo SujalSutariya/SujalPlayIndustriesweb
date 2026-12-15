@@ -1,5 +1,5 @@
 
-import React from "react";
+
 
 const clients = [
   { name: "ONGC", category: "Energy & Infrastructure", type: "large" },

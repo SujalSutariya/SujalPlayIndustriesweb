@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import CategoryHero from "../components/Products/CategoryHero";
 import SubCategorySidebar from "../components/Products/SubCategorySidebar";
 import ProductGrid from "../components/Products/ProductGrid";
