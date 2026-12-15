@@ -1,4 +1,7 @@
-import { NavLink } from "react-router-dom";
+
+import { useState } from "react";
+import { NavLink, Link } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 
 const navItems = [
     { name: "Home", path: "/" },
@@ -10,33 +13,56 @@ const navItems = [
 ];
 
 function Navbar() {
-    return (
-        <header className="fixed top-0 left-0 w-full z-50">
-            <nav className="max-w-7xl mx-auto mt-5 px-8 py-4 rounded-2xl bg-white/80 backdrop-blur-xl border border-white/20 shadow-xl">
+    const [menuOpen, setMenuOpen] = useState(false);
 
-                <div className="flex justify-between items-center">
+    return (
+        <header className="fixed top-0 left-0 w-full z-50 px-3 sm:px-5">
+
+            <nav className="
+                max-w-7xl mx-auto
+                mt-3 sm:mt-4 xl:mt-5
+                px-4 sm:px-6 xl:px-8
+                py-3 xl:py-4
+                rounded-xl xl:rounded-2xl
+                bg-white/80 backdrop-blur-xl
+                border border-white/20 shadow-xl
+            ">
+
+                <div className="flex justify-between items-center gap-3">
 
                     {/* Logo */}
 
-                    <div>
-                        <h1 className="text-3xl font-black tracking-wide cursor-pointer">
-                            <span className="text-red-700">S</span>
-                            <span className="text-black">PI</span>
-                        </h1>
-                    </div>
+                    <Link
+                        to="/"
+                        onClick={() => setMenuOpen(false)}
+                        className="
+                            shrink-0
+                            text-2xl xl:text-3xl
+                            font-black tracking-wide
+                        "
+                        aria-label="Sujal Play Industries Home"
+                    >
+                        <span className="text-red-700">S</span>
+                        <span className="text-black">PI</span>
+                    </Link>
 
-                    {/* Navigation */}
+                    {/* Desktop Navigation */}
 
-                    <ul className="hidden lg:flex items-center gap-10">
-
+                    <ul className="
+                        hidden xl:flex
+                        items-center gap-5 2xl:gap-10
+                    ">
                         {navItems.map((item) => (
-
                             <li key={item.name}>
-
                                 <NavLink
                                     to={item.path}
+                                    end={item.path === "/"}
                                     className={({ isActive }) =>
-                                        `relative text-lg font-medium pb-2 transition-all duration-300 ${isActive
+                                        `relative whitespace-nowrap
+                                        text-base 2xl:text-lg
+                                        font-medium pb-2
+                                        transition-colors duration-300
+                                        ${isActive
                                             ? "text-red-700"
                                             : "text-gray-700 hover:text-red-700"
                                         }`
@@ -47,40 +73,149 @@ function Navbar() {
                                             {item.name}
 
                                             <span
-                                                className={`absolute left-0 bottom-0 h-[2px] bg-red-700 transition-all duration-300 ${isActive ? "w-full" : "w-0"
-                                                    }`}
-                                            ></span>
+                                                className={`
+                                                    absolute left-0 bottom-0
+                                                    h-[2px] bg-red-700
+                                                    transition-all duration-300
+                                                    ${isActive ? "w-full" : "w-0"}
+                                                `}
+                                            />
                                         </>
                                     )}
                                 </NavLink>
-
                             </li>
-
                         ))}
-
                     </ul>
 
-                    {/* Buttons */}
+                    {/* Action Buttons */}
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2 sm:gap-4 shrink-0">
 
                         <button
-                            className="hidden lg:block px-6 py-3 rounded-full border border-red-700 text-red-700 hover:bg-red-700 hover:text-white hover:scale-105 transition-all duration-300"
+                            type="button"
+                            className="
+                                hidden xl:block
+                                whitespace-nowrap
+                                px-4 2xl:px-6 py-3
+                                rounded-full border border-red-700
+                                text-red-700
+                                hover:bg-red-700 hover:text-white
+                                transition-colors duration-300
+                            "
                         >
                             Company Profile
                         </button>
 
                         <button
-                            className="bg-red-700 text-white px-7 py-3 rounded-full hover:bg-red-800 hover:scale-105 transition-all duration-300 font-semibold shadow-lg"
+                            type="button"
+                            className="
+                                bg-red-700 text-white
+                                whitespace-nowrap
+                                px-3 sm:px-5 2xl:px-7
+                                py-2.5 sm:py-3
+                                rounded-full
+                                text-xs sm:text-sm xl:text-base
+                                font-semibold shadow-lg
+                                hover:bg-red-800
+                                transition-colors duration-300
+                            "
                         >
-                            Get Free Quote
+                            <span className="hidden sm:inline">
+                                Get Free Quote
+                            </span>
+
+                            <span className="sm:hidden">
+                                Get Quote
+                            </span>
+                        </button>
+
+                        {/* Mobile Menu Button */}
+
+                        <button
+                            type="button"
+                            onClick={() => setMenuOpen(!menuOpen)}
+                            aria-label={menuOpen ? "Close menu" : "Open menu"}
+                            aria-expanded={menuOpen}
+                            aria-controls="mobile-navigation"
+                            className="
+                                xl:hidden
+                                flex items-center justify-center
+                                w-11 h-11
+                                rounded-lg
+                                text-gray-800
+                                hover:bg-gray-200
+                                transition-colors
+                            "
+                        >
+                            {menuOpen ? (
+                                <X size={25} />
+                            ) : (
+                                <Menu size={25} />
+                            )}
                         </button>
 
                     </div>
 
                 </div>
 
+                {/* Mobile and Tablet Navigation */}
+
+                {menuOpen && (
+                    <div
+                        id="mobile-navigation"
+                        className="
+                            xl:hidden
+                            mt-4 pt-4
+                            border-t border-gray-300
+                            max-h-[65dvh] overflow-y-auto
+                        "
+                    >
+
+                        <ul className="flex flex-col gap-1">
+
+                            {navItems.map((item) => (
+                                <li key={item.name}>
+
+                                    <NavLink
+                                        to={item.path}
+                                        end={item.path === "/"}
+                                        onClick={() => setMenuOpen(false)}
+                                        className={({ isActive }) =>
+                                            `block px-4 py-3
+                                            rounded-lg font-medium
+                                            transition-colors
+                                            ${isActive
+                                                ? "bg-red-100 text-red-700"
+                                                : "text-gray-700 hover:bg-gray-100"
+                                            }`
+                                        }
+                                    >
+                                        {item.name}
+                                    </NavLink>
+
+                                </li>
+                            ))}
+
+                        </ul>
+
+                        <button
+                            type="button"
+                            className="
+                                w-full mt-4 px-6 py-3
+                                rounded-full border border-red-700
+                                text-red-700 font-medium
+                                hover:bg-red-700 hover:text-white
+                                transition-colors
+                            "
+                        >
+                            Company Profile
+                        </button>
+
+                    </div>
+                )}
+
             </nav>
+
         </header>
     );
 }
