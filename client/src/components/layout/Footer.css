@@ -1,0 +1,634 @@
+/* =========================================
+   SPI GLOBAL FOOTER
+========================================= */
+
+.spf-footer {
+    --spf-red: #c90012;
+
+    background: #232323;
+    color: #ffffff;
+    font-family: "Manrope", Arial, sans-serif;
+
+    padding-top: clamp(35px, 5vw, 65px);
+    overflow: hidden;
+}
+
+.spf-footer *,
+.spf-footer *::before,
+.spf-footer *::after {
+    box-sizing: border-box;
+}
+
+.spf-wrap {
+    width: min(1320px, calc(100% - 64px));
+    margin-inline: auto;
+}
+
+.spf-footer h2,
+.spf-footer h3 {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+}
+
+.spf-footer em {
+    font-style: normal;
+    color: #ff777b;
+}
+
+
+/* =========================================
+   FOOTER TOP CTA
+========================================= */
+
+.spf-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 35px;
+
+    border-bottom: 1px solid #ffffff20;
+    padding-bottom: 35px;
+}
+
+.spf-kicker {
+    color: #ff8589;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    line-height: 1.6;
+    margin: 0 0 14px;
+}
+
+.spf-top h2 {
+    font-size: clamp(2.5rem, 5.2vw, 5rem);
+    line-height: 1;
+    letter-spacing: -.06em;
+    margin: 0;
+}
+
+.spf-top-description {
+    color: #bbbbbb;
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 530px;
+    margin: 18px 0 0;
+}
+
+.spf-top-actions {
+    display: grid;
+    justify-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+}
+
+.spf-quote-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+
+    background: var(--spf-red);
+    color: #ffffff;
+    text-decoration: none;
+
+    padding: 17px 25px;
+    border-radius: 40px;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    transition:
+        background .25s ease,
+        transform .25s ease;
+}
+
+.spf-quote-button:hover {
+    background: #a9000f;
+    transform: translateY(-3px);
+}
+
+.spf-explore-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #cccccc;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.spf-explore-link:hover {
+    color: #ffffff;
+}
+
+
+/* =========================================
+   MAIN FOOTER GRID
+========================================= */
+
+.spf-main {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.3fr) minmax(0, .7fr) minmax(0, .9fr) minmax(0, 1.1fr);
+
+    gap: clamp(25px, 4vw, 50px);
+    padding-block: 38px;
+}
+
+.spf-brand-logo {
+    display: inline-block;
+    text-decoration: none;
+    color: #ffffff;
+}
+
+.spf-brand-logo img {
+    display: block;
+    max-width: 210px;
+    max-height: 85px;
+    width: 100%;
+    object-fit: contain;
+    object-position: left center;
+}
+
+.spf-brand-logo>div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.spf-brand-logo strong {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 45px;
+    line-height: 1;
+    letter-spacing: -.06em;
+}
+
+.spf-brand-logo strong span {
+    color: #ff555d;
+}
+
+.spf-brand-logo small {
+    text-transform: uppercase;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+}
+
+.spf-brand-logo small:last-child {
+    color: #bbbbbb;
+    font-size: 8px;
+}
+
+.spf-company>p {
+    color: #bbbbbb;
+    font-size: 13px;
+    line-height: 1.9;
+    margin: 22px 0 18px;
+}
+
+.spf-established {
+    display: block;
+    color: #ff8589;
+    font-size: 9px;
+    letter-spacing: .12em;
+    font-weight: 800;
+}
+
+
+/* =========================================
+   SOCIAL MEDIA
+========================================= */
+
+.spf-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.spf-socials a {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+
+    border: 1px solid #ffffff25;
+    border-radius: 7px;
+
+    color: #ffffff;
+
+    transition:
+        background .25s ease,
+        border-color .25s ease;
+}
+
+.spf-socials a:hover {
+    background: var(--spf-red);
+    border-color: var(--spf-red);
+}
+
+
+/* =========================================
+   FOOTER LINKS
+========================================= */
+
+.spf-column h3 {
+    position: relative;
+    font-size: 18px;
+    letter-spacing: -.025em;
+    margin: 0 0 23px;
+    padding-bottom: 12px;
+}
+
+.spf-column h3::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+
+    width: 25px;
+    height: 2px;
+    background: #ff777b;
+}
+
+.spf-link-list {
+    display: grid;
+    gap: 13px;
+}
+
+.spf-link-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+
+    color: #bbbbbb;
+    text-decoration: none;
+    font-size: 13px;
+    line-height: 1.5;
+
+    transition:
+        color .2s ease,
+        transform .2s ease;
+}
+
+.spf-link-list a:hover {
+    color: #ffffff;
+    transform: translateX(3px);
+}
+
+.spf-link-list .spf-all-products {
+    color: #ff8589;
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 5px;
+}
+
+
+/* =========================================
+   CONTACT INFORMATION
+========================================= */
+
+.spf-contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.spf-contact-item>svg {
+    color: #ff8589;
+    flex-shrink: 0;
+}
+
+.spf-contact-item>div {
+    min-width: 0;
+}
+
+.spf-contact-item strong {
+    color: #ffffff;
+    font-size: 12px;
+    display: block;
+    margin-bottom: 7px;
+}
+
+.spf-contact-item p,
+.spf-contact-item a {
+    color: #bbbbbb;
+    font-size: 13px;
+    line-height: 1.8;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+
+.spf-contact-item a:hover {
+    color: #ffffff;
+}
+
+.spf-directions {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+
+    padding: 11px 13px;
+    border: 1px solid #ffffff25;
+    border-radius: 6px;
+}
+
+.spf-directions:hover {
+    background: #ffffff10;
+}
+
+.spf-directions svg:first-child {
+    color: #ff8589;
+}
+
+
+/* =========================================
+   BRAND MOTTO
+========================================= */
+
+.spf-motto {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 25px;
+
+    padding: 28px 0;
+    border-top: 1px solid #ffffff20;
+    border-bottom: 1px solid #ffffff20;
+}
+
+.spf-motto>div>span {
+    color: #bbbbbb;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .15em;
+}
+
+.spf-motto>div>p {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(2.8rem, 7.7vw, 7.8rem);
+    line-height: .95;
+    letter-spacing: -.065em;
+    font-weight: 700;
+    margin: 14px 0 0;
+}
+
+.spf-motto-small {
+    color: #bbbbbb;
+    font-size: 10px;
+    letter-spacing: .14em;
+    padding-bottom: 8px;
+    flex-shrink: 0;
+}
+
+
+/* =========================================
+   COPYRIGHT BAR
+========================================= */
+
+.spf-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    min-height: 65px;
+    padding-block: 15px;
+}
+
+.spf-bottom>p {
+    color: #aaaaaa;
+    font-size: 11px;
+    margin: 0;
+}
+
+.spf-bottom>div {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.spf-bottom>div>span {
+    color: #bbbbbb;
+    font-size: 11px;
+}
+
+.spf-back-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 7px 0;
+
+    background: transparent;
+    border: 0;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.spf-back-top:hover {
+    color: #ff8589;
+}
+
+.spf-footer a:focus-visible,
+.spf-footer button:focus-visible {
+    outline: 2px solid #ff8589;
+    outline-offset: 4px;
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1023px) {
+
+    .spf-wrap {
+        width: calc(100% - 40px);
+    }
+
+    .spf-main {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 35px;
+    }
+
+    .spf-top {
+        flex-wrap: wrap;
+    }
+
+    .spf-top-actions {
+        justify-items: start;
+    }
+
+    .spf-motto {
+        flex-wrap: wrap;
+    }
+
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 767px) {
+
+    .spf-wrap {
+        width: calc(100% - 32px);
+    }
+
+    .spf-top {
+        gap: 23px;
+        padding-bottom: 27px;
+    }
+
+    .spf-top h2 {
+        font-size: clamp(2.8rem, 10vw, 4.5rem);
+    }
+
+    .spf-top-description {
+        font-size: 13px;
+        margin-top: 15px;
+    }
+
+    .spf-main {
+        gap: 28px 20px;
+        padding-block: 30px;
+    }
+
+    .spf-company,
+    .spf-contact {
+        grid-column: 1 / -1;
+    }
+
+    .spf-company>p {
+        max-width: 500px;
+    }
+
+    .spf-column h3 {
+        font-size: 17px;
+        margin-bottom: 16px;
+    }
+
+    .spf-link-list a {
+        font-size: 12px;
+    }
+
+    .spf-brand-logo img {
+        max-width: 190px;
+    }
+
+    .spf-motto {
+        gap: 16px;
+        padding-block: 23px;
+    }
+
+    .spf-motto>div>p {
+        font-size: clamp(2rem, 9vw, 4.5rem);
+    }
+
+    .spf-motto-small {
+        font-size: 8px;
+    }
+
+    .spf-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .spf-bottom>div {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .spf-footer *,
+    .spf-footer *::after,
+    .spf-footer *::before {
+        transition-duration: .01ms !important;
+    }
+
+}
+
+/* =========================================
+   COMPACT FOOTER REFINEMENT
+========================================= */
+
+.spf-footer {
+    padding-top: 40px;
+}
+
+.spf-main {
+    padding-block: 10px 30px;
+
+    grid-template-columns:
+        minmax(0, 1.3fr) minmax(0, .7fr) minmax(0, .9fr) minmax(0, 1.1fr);
+
+    gap: 35px;
+}
+
+.spf-company>p {
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 18px 0;
+}
+
+.spf-brand-logo img {
+    max-width: 250px;
+    max-height: 85px;
+}
+
+.spf-bottom {
+    border-top: 1px solid #ffffff20;
+    min-height: 60px;
+}
+
+.spf-top,
+.spf-established {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+
+    .spf-main {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 30px;
+    }
+
+}
+
+@media (max-width: 767px) {
+
+    .spf-footer {
+        padding-top: 28px;
+    }
+
+    .spf-main {
+        gap: 25px 18px;
+    }
+
+    F .spf-company,
+    .spf-contact {
+        grid-column: 1 / -1;
+    }
+
+}

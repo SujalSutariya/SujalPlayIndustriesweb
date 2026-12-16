@@ -3,20 +3,20 @@ export const company = {
 
     established: 2005,
 
-    whatsapp: "91XXXXXXXXXX",
+    whatsapp: "919879607352",
 
-    phone: "",
+    phone: "+91 98796 07352",
 
-    alternatePhone: "",
+    alternatePhone: "+91 98981 17352",
 
-    email: "",
+    email: "sujalplayind@gmail.com",
 
     address: "Plot No. 1303, Bharuch, Gujarat, India",
 
-    businessHours: "",
+    businessHours: "9.00 AM - 5.00 PM",
 
     social: {
-        instagram: "",
+        instagram: "https://www.instagram.com/sujalplayindustries/",
         facebook: "",
         linkedin: "",
         youtube: ""

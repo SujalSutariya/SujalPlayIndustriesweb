@@ -1,225 +1,973 @@
+import {
+    useState,
+    useEffect,
+    useRef
+} from "react";
 
-import { useState } from "react";
-import { NavLink, Link } from "react-router-dom";
-import { Menu, X } from "lucide-react";
-import EnquiryIndicator from "../common/EnquiryIndicator";
+import {
+    Link,
+    NavLink,
+    useLocation
+} from "react-router-dom";
 
-const navItems = [
-    { name: "Home", path: "/" },
-    { name: "Products", path: "/products" },
-    { name: "Projects", path: "/projects" },
-    { name: "About", path: "/about" },
-    { name: "Contact", path: "/contact" },
-    { name: "Gallery", path: "/gallery" }
+import {
+    ChevronDown,
+    ChevronRight,
+    ArrowUpRight,
+    ArrowRight,
+    Menu,
+    X,
+    ClipboardList,
+    FileText,
+    Phone,
+    Mail,
+    Download
+} from "lucide-react";
+
+import {
+    motion,
+    AnimatePresence,
+    useReducedMotion
+} from "framer-motion";
+
+import * as categoryData from "../../data/productCategories";
+
+import {
+    getEnquiryCount,
+    subscribeToEnquiry
+} from "../../utils/enquiry";
+
+import { brand } from "../../config/brand";
+import { company } from "../../config/company";
+
+import "./Navbar.css";
+
+
+/* =========================================
+   DYNAMIC PRODUCT CATEGORIES
+========================================= */
+
+const categorySource =
+    categoryData.productCategories ||
+    categoryData.categories ||
+    categoryData.default ||
+    [];
+
+const categories = Array.isArray(categorySource)
+    ? categorySource
+    : [];
+
+const slugify = (value) =>
+    String(value || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+const getCategoryURL = (category) =>
+    `/products/${category.slug || slugify(category.name)}`;
+
+const getSubcategoryURL = (category, subcategory) => {
+
+    const name =
+        typeof subcategory === "string"
+            ? subcategory
+            : subcategory.name;
+
+    const slug =
+        typeof subcategory === "string"
+            ? slugify(subcategory)
+            : subcategory.slug || slugify(name);
+
+    return `${getCategoryURL(category)}?collection=${encodeURIComponent(slug)}`;
+
+};
+
+// Only Outdoor Playground has nested navigation.
+const isPlayground = (category) =>
+    ["outdoor-playground", "outdoor-playground-equipment"].includes(
+        slugify(category.slug || category.name)
+    );
+
+const playgroundCategory = categories.find(isPlayground);
+const otherCategories = categories.filter(category => !isPlayground(category));
+const subcategoryName = sub => typeof sub === "string" ? sub : sub.name;
+
+const navigation = [
+    { title: "Home", path: "/" },
+    { title: "Projects", path: "/projects" },
+    { title: "About", path: "/about" },
+    { title: "Gallery", path: "/gallery" },
+    { title: "Contact", path: "/contact" }
 ];
 
-function Navbar() {
-    const [menuOpen, setMenuOpen] = useState(false);
+
+
+function ContactBar() {
+
+    const whatsappNumber = String(
+        company.whatsapp || ""
+    ).replace(/\D/g, "");
+
+    const phone =
+        company.phone?.trim() ||
+        company.alternatePhone?.trim() ||
+        (
+            /^91\d{10}$/.test(whatsappNumber)
+                ? `+91 ${whatsappNumber.slice(2, 7)} ${whatsappNumber.slice(7)}`
+                : ""
+        );
+
+    const email = company.email?.trim() || "";
+
+    const phoneURL = phone
+        ? `tel:${phone.replace(/[^\d+]/g, "")}`
+        : "";
 
     return (
-        <header className="fixed top-0 left-0 w-full z-50 px-3 sm:px-5">
 
-            <nav className="
-                max-w-7xl mx-auto
-                mt-3 sm:mt-4 xl:mt-5
-                px-4 sm:px-6 xl:px-8
-                py-3 xl:py-4
-                rounded-xl xl:rounded-2xl
-                bg-white/80 backdrop-blur-xl
-                border border-white/20 shadow-xl
-            ">
+        <div className="spn-contact-bar">
 
-                <div className="flex justify-between items-center gap-3">
+            {/* LEFT SIDE — CONTACT DETAILS */}
 
-                    {/* Logo */}
+            <div className="spn-contact-left">
+
+                {phone && (
+                    <a href={phoneURL}>
+                        <Phone size={15} />
+                        <span>{phone}</span>
+                    </a>
+                )}
+
+                {phone && email && (
+                    <span className="spn-contact-divider" />
+                )}
+
+                {email && (
+                    <a href={`mailto:${email}`}>
+                        <Mail size={15} />
+                        <span>{email}</span>
+                    </a>
+                )}
+
+            </div>
+
+
+            {/* RIGHT SIDE — ACTION BUTTONS */}
+
+            <div className="spn-contact-right">
+
+                <ProfileButton />
+
+                <Link
+                    to="/contact"
+                    className="spn-top-quote"
+                >
+                    Get Free Quote
+                    <ArrowUpRight size={14} />
+                </Link>
+
+            </div>
+
+        </div>
+
+    );
+
+}
+
+
+/* =========================================
+   BRAND LOGO
+========================================= */
+
+function BrandLogo() {
+
+    const [failed, setFailed] =
+        useState(false);
+
+    return (
+
+        <Link
+            to="/"
+            className="spn-brand"
+            aria-label="Sujal Play Industries home"
+        >
+
+            {!failed && brand.logo ? (
+
+                <img
+                    src={brand.logo}
+                    alt={brand.name}
+                    onError={() => setFailed(true)}
+                />
+
+            ) : (
+
+                <div className="spn-brand-fallback">
+
+                    <strong>
+                        <span>S</span>PI
+                    </strong>
+
+                    <small>
+                        {brand.tagline}
+                    </small>
+
+                </div>
+
+            )}
+
+        </Link>
+
+    );
+
+}
+
+
+/* =========================================
+   COMPANY PROFILE BUTTON
+========================================= */
+
+function ProfileButton() {
+
+    if (!brand.profileAvailable) {
+
+        return (
+
+            <Link
+                to="/about"
+                className="spn-profile-button"
+            >
+                Company Profile
+            </Link>
+
+        );
+
+    }
+
+    return (
+
+        <a
+            href={brand.companyProfile}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="spn-profile-button"
+        >
+
+            <FileText size={16} />
+
+            Company Profile
+
+        </a>
+
+    );
+
+}
+
+/* =========================================
+   ANIMATED CATALOGUE DOWNLOAD BUTTON
+========================================= */
+
+function CatalogueButton() {
+
+    const available = Boolean(
+        brand.catalogueAvailable && brand.catalogue
+    );
+
+    const label = available
+        ? "Download Catalogue"
+        : "Explore Catalogue";
+
+    const content = (
+
+        <>
+
+            <span className="spn-catalogue-icon">
+
+                <Download
+                    size={21}
+                    strokeWidth={1.8}
+                />
+
+            </span>
+
+            <span className="spn-catalogue-label">
+
+                <span>{label}</span>
+
+            </span>
+
+        </>
+
+    );
+
+    if (!available) {
+
+        return (
+
+            <Link
+                to="/products"
+                className="spn-catalogue-button"
+                aria-label={label}
+                title={label}
+            >
+
+                {content}
+
+            </Link>
+
+        );
+
+    }
+
+    return (
+
+        <a
+            href={brand.catalogue}
+            download="Sujal-Play-Industries-Catalogue.pdf"
+            className="spn-catalogue-button"
+            aria-label={label}
+            title={label}
+        >
+
+            {content}
+
+        </a>
+
+    );
+
+}
+
+
+/* =========================================
+   ENQUIRY COUNTER
+========================================= */
+
+function EnquiryButton() {
+
+    const [count, setCount] =
+        useState(() => getEnquiryCount());
+
+    useEffect(() => {
+
+        const sync = () =>
+            setCount(getEnquiryCount());
+
+        sync();
+
+        const unsubscribe =
+            subscribeToEnquiry(sync);
+
+        return () => {
+
+            if (typeof unsubscribe === "function") {
+                unsubscribe();
+            }
+
+        };
+
+    }, []);
+
+    return (
+
+        <Link
+            to="/enquiry"
+            className="spn-enquiry-button"
+            aria-label={`My enquiry: ${count} selected products`}
+            title="My Enquiry"
+        >
+
+            <ClipboardList
+                size={23}
+                strokeWidth={1.7}
+            />
+
+            {count > 0 && (
+
+                <span className="spn-enquiry-count">
+                    {count > 99 ? "99+" : count}
+                </span>
+
+            )}
+
+        </Link>
+
+    );
+
+}
+
+
+/* =========================================
+   DESKTOP MEGA MENU
+========================================= */
+
+function MegaMenu({ onClose }) {
+
+    const reduced = useReducedMotion();
+
+    return (
+
+        <motion.div
+            id="spi-products-mega-menu"
+            className="spn-mega-menu"
+            initial={
+                reduced
+                    ? false
+                    : { opacity: 0, y: -8 }
+            }
+            animate={{
+                opacity: 1,
+                y: 0
+            }}
+            exit={{
+                opacity: 0,
+                y: -8
+            }}
+            transition={{
+                duration: reduced ? 0 : .22
+            }}
+        >
+
+            <div className="spn-mega-heading">
+
+                <div>
+
+                    <p>OUR PRODUCT RANGE</p>
+
+                    <h2>
+                        Explore Our Collections.
+                    </h2>
+
+                </div>
+
+                <Link
+                    to="/products"
+                    onClick={onClose}
+                >
+                    View All Products
+                    <ArrowUpRight size={18} />
+                </Link>
+
+            </div>
+
+            <div className={`spn-mega-grid spn-mega-compact ${playgroundCategory ? "has-playground" : ""}`}>
+                {playgroundCategory && (
+                    <div className="spn-mega-category spn-playground-panel">
+                        <Link className="spn-category-heading" to={getCategoryURL(playgroundCategory)} onClick={onClose}>
+                            <span className="spn-category-number">01</span>
+                            <strong>{playgroundCategory.name}</strong>
+                            <ArrowUpRight size={16} />
+                        </Link>
+                        <div className="spn-subcategories">
+                            {(playgroundCategory.subcategories || []).map((sub, index) => (
+                                <Link key={index} to={getSubcategoryURL(playgroundCategory, sub)} onClick={onClose}>
+                                    {subcategoryName(sub)} <ChevronRight size={14} />
+                                </Link>
+                            ))}
+                            <Link className="spn-category-all" to={getCategoryURL(playgroundCategory)} onClick={onClose}>Explore Collection <ArrowRight size={13} /></Link>
+                        </div>
+                    </div>
+                )}
+                <div className="spn-direct-categories">
+                    {otherCategories.map((category, index) => (
+                        <Link className="spn-direct-category" key={category.id || category.slug || category.name} to={getCategoryURL(category)} onClick={onClose}>
+                            <span className="spn-category-number">{String(index + (playgroundCategory ? 2 : 1)).padStart(2, "0")}</span>
+                            <strong>{category.name}</strong>
+                            <ArrowUpRight size={16} />
+                        </Link>
+                    ))}
+                </div>
+            </div>
+
+            <div className="spn-mega-footer">
+
+                <div>
+
+                    <ClipboardList size={25} />
+
+                    <div>
+
+                        <strong>
+                            Planning a complete project?
+                        </strong>
+
+                        <p>
+                            Request a customized quotation
+                            for your requirements.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <Link
+                    to="/contact"
+                    onClick={onClose}
+                >
+                    Discuss Your Project
+                    <ArrowUpRight size={17} />
+                </Link>
+
+            </div>
+
+        </motion.div>
+
+    );
+
+}
+
+
+/* =========================================
+   MOBILE MENU
+========================================= */
+
+function MobileMenu({ onClose }) {
+
+    const [productsOpen, setProductsOpen] =
+        useState(false);
+
+    const [activeCategory, setActiveCategory] =
+        useState(null);
+
+    const reduced = useReducedMotion();
+
+    return (
+
+        <motion.div
+            id="spi-mobile-menu"
+            className="spn-mobile-menu"
+            initial={
+                reduced
+                    ? false
+                    : { opacity: 0, y: -12 }
+            }
+            animate={{
+                opacity: 1,
+                y: 0
+            }}
+            exit={{
+                opacity: 0,
+                y: -12
+            }}
+            transition={{
+                duration: reduced ? 0 : .22
+            }}
+        >
+
+            <NavLink
+                to="/"
+                end
+                onClick={onClose}
+                className="spn-mobile-link"
+            >
+                Home
+                <ChevronRight size={18} />
+            </NavLink>
+
+            <button
+                type="button"
+                className="spn-mobile-link"
+                aria-expanded={productsOpen}
+                onClick={() =>
+                    setProductsOpen((current) => !current)
+                }
+            >
+
+                Products
+
+                <ChevronDown
+                    size={19}
+                    className={
+                        productsOpen
+                            ? "spn-rotate"
+                            : ""
+                    }
+                />
+
+            </button>
+
+            {productsOpen && (
+
+                <div className="spn-mobile-products">
 
                     <Link
-                        to="/"
-                        onClick={() => setMenuOpen(false)}
-                        className="
-                            shrink-0
-                            text-2xl xl:text-3xl
-                            font-black tracking-wide
-                        "
-                        aria-label="Sujal Play Industries Home"
+                        to="/products"
+                        onClick={onClose}
+                        className="spn-mobile-view-all"
                     >
-                        <span className="text-red-700">S</span>
-                        <span className="text-black">PI</span>
+                        View All Products
+                        <ArrowUpRight size={16} />
                     </Link>
 
-                    {/* Desktop Navigation */}
-
-                    <ul className="
-                        hidden xl:flex
-                        items-center gap-5 2xl:gap-10
-                    ">
-                        {navItems.map((item) => (
-                            <li key={item.name}>
-                                <NavLink
-                                    to={item.path}
-                                    end={item.path === "/"}
-                                    className={({ isActive }) =>
-                                        `relative whitespace-nowrap
-                                        text-base 2xl:text-lg
-                                        font-medium pb-2
-                                        transition-colors duration-300
-                                        ${isActive
-                                            ? "text-red-700"
-                                            : "text-gray-700 hover:text-red-700"
-                                        }`
-                                    }
-                                >
-                                    {({ isActive }) => (
-                                        <>
-                                            {item.name}
-
-                                            <span
-                                                className={`
-                                                    absolute left-0 bottom-0
-                                                    h-[2px] bg-red-700
-                                                    transition-all duration-300
-                                                    ${isActive ? "w-full" : "w-0"}
-                                                `}
-                                            />
-                                        </>
+                    {categories.map((category, index) => (
+                        <div key={category.id || category.slug || category.name}>
+                            {isPlayground(category) && category.subcategories?.length ? (
+                                <>
+                                    <button type="button" className="spn-mobile-category" aria-expanded={activeCategory === index} onClick={() => setActiveCategory(activeCategory === index ? null : index)}>
+                                        {category.name}<ChevronDown size={16} className={activeCategory === index ? "spn-rotate" : ""} />
+                                    </button>
+                                    {activeCategory === index && (
+                                        <div className="spn-mobile-subcategories">
+                                            <Link to={getCategoryURL(category)} onClick={onClose}>Explore Collection</Link>
+                                            {category.subcategories.map((sub, i) => (
+                                                <Link key={i} to={getSubcategoryURL(category, sub)} onClick={onClose}>{subcategoryName(sub)}</Link>
+                                            ))}
+                                        </div>
                                     )}
-                                </NavLink>
-                            </li>
-                        ))}
-                    </ul>
-
-                    {/* Action Buttons */}
-
-                    <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-
-                        <button
-                            type="button"
-                            className="
-                                hidden xl:block
-                                whitespace-nowrap
-                                px-4 2xl:px-6 py-3
-                                rounded-full border border-red-700
-                                text-red-700
-                                hover:bg-red-700 hover:text-white
-                                transition-colors duration-300
-                            "
-                        >
-                            Company Profile
-                        </button>
-
-                        <button
-                            type="button"
-                            className="
-                                bg-red-700 text-white
-                                whitespace-nowrap
-                                px-3 sm:px-5 2xl:px-7
-                                py-2.5 sm:py-3
-                                rounded-full
-                                text-xs sm:text-sm xl:text-base
-                                font-semibold shadow-lg
-                                hover:bg-red-800
-                                transition-colors duration-300
-                            "
-                        >
-                            <span className="hidden sm:inline">
-                                Get Free Quote
-                            </span>
-
-                            <span className="sm:hidden">
-                                Get Quote
-                            </span>
-                        </button>
-
-                        {/* Mobile Menu Button */}
-
-                        <button
-                            type="button"
-                            onClick={() => setMenuOpen(!menuOpen)}
-                            aria-label={menuOpen ? "Close menu" : "Open menu"}
-                            aria-expanded={menuOpen}
-                            aria-controls="mobile-navigation"
-                            className="
-                                xl:hidden
-                                flex items-center justify-center
-                                w-11 h-11
-                                rounded-lg
-                                text-gray-800
-                                hover:bg-gray-200
-                                transition-colors
-                            "
-                        >
-                            {menuOpen ? (
-                                <X size={25} />
+                                </>
                             ) : (
-                                <Menu size={25} />
+                                <Link className="spn-mobile-category spn-mobile-direct" to={getCategoryURL(category)} onClick={onClose}>
+                                    {category.name}<ArrowUpRight size={16} />
+                                </Link>
                             )}
+                        </div>
+                    ))}
+
+                </div>
+
+            )}
+
+            {navigation.slice(1).map((item) => (
+
+                <NavLink
+                    key={item.path}
+                    to={item.path}
+                    onClick={onClose}
+                    className="spn-mobile-link"
+                >
+
+                    {item.title}
+
+                    <ChevronRight size={18} />
+
+                </NavLink>
+
+            ))}
+
+            <div className="spn-mobile-actions">
+
+                <Link
+                    to="/enquiry"
+                    onClick={onClose}
+                    className="spn-mobile-enquiry"
+                >
+
+                    <ClipboardList size={19} />
+
+                    My Enquiry
+
+                    <ArrowUpRight size={17} />
+
+                </Link>
+
+                <ProfileButton />
+
+                <Link
+                    to="/contact"
+                    onClick={onClose}
+                    className="spn-quote-button"
+                >
+                    Get Free Quote
+                    <ArrowUpRight size={19} />
+                </Link>
+
+            </div>
+
+        </motion.div>
+
+    );
+
+}
+
+
+/* =========================================
+   MAIN NAVBAR
+========================================= */
+
+export default function Navbar() {
+
+    const location = useLocation();
+
+    const navbarRef = useRef(null);
+
+    const productButtonRef = useRef(null);
+
+    const menuButtonRef = useRef(null);
+
+    const [megaOpen, setMegaOpen] =
+        useState(false);
+
+    const [mobileOpen, setMobileOpen] =
+        useState(false);
+
+    const [scrolled, setScrolled] =
+        useState(false);
+
+    const [navHidden, setNavHidden] = useState(false);
+
+    const isProductsPage =
+        location.pathname.startsWith("/products");
+
+
+    const closeMenus = () => {
+
+        setMegaOpen(false);
+
+        setMobileOpen(false);
+
+    };
+
+
+    /* CLOSE MENUS ON ROUTE CHANGE */
+
+    useEffect(() => {
+
+        closeMenus();
+
+    }, [location.pathname, location.search]);
+
+
+    /* SMART SCROLL DETECTION */
+    useEffect(() => {
+        let lastY = Math.max(0, window.scrollY);
+        let frame = 0;
+        setScrolled(lastY > 40);
+        setNavHidden(false);
+
+        const update = () => {
+            frame = 0;
+            const y = Math.max(0, window.scrollY);
+            const delta = y - lastY;
+            setScrolled(y > 40);
+            if (y <= 80 || megaOpen || mobileOpen || navbarRef.current?.contains(document.activeElement) && document.activeElement?.matches(":focus-visible")) {
+                setNavHidden(false);
+                lastY = y;
+            } else if (Math.abs(delta) >= 8) {
+                setNavHidden(delta > 0);
+                lastY = y;
+            }
+        };
+        const onScroll = () => {
+            if (!frame) frame = window.requestAnimationFrame(update);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            window.cancelAnimationFrame(frame);
+        };
+    }, [megaOpen, mobileOpen, location.pathname, location.search]);
+
+    /* OUTSIDE CLICK AND ESCAPE */
+
+    useEffect(() => {
+
+        const handleOutside = (event) => {
+
+            if (
+                navbarRef.current &&
+                !navbarRef.current.contains(event.target)
+            ) {
+
+                closeMenus();
+
+            }
+
+        };
+
+        const handleEscape = (event) => {
+
+            if (event.key !== "Escape") return;
+
+            if (megaOpen) {
+                productButtonRef.current?.focus();
+            }
+
+            if (mobileOpen) {
+                menuButtonRef.current?.focus();
+            }
+
+            closeMenus();
+
+        };
+
+        document.addEventListener(
+            "pointerdown",
+            handleOutside
+        );
+
+        document.addEventListener(
+            "keydown",
+            handleEscape
+        );
+
+        return () => {
+
+            document.removeEventListener(
+                "pointerdown",
+                handleOutside
+            );
+
+            document.removeEventListener(
+                "keydown",
+                handleEscape
+            );
+
+        };
+
+    }, [megaOpen, mobileOpen]);
+
+
+    /* CLOSE MENUS WHEN SCREEN SIZE CHANGES */
+
+    useEffect(() => {
+
+        const media =
+            window.matchMedia("(min-width: 1200px)");
+
+        const handleChange = () => {
+
+            closeMenus();
+
+        };
+
+        media.addEventListener(
+            "change",
+            handleChange
+        );
+
+        return () => {
+
+            media.removeEventListener(
+                "change",
+                handleChange
+            );
+
+        };
+
+    }, []);
+
+
+    return (
+
+        <header
+            ref={navbarRef}
+            className={`spn-header ${scrolled ? "is-scrolled" : ""} ${navHidden ? "is-hidden" : ""}`}
+            onFocusCapture={() => setNavHidden(false)}
+        >
+
+            <div className="spn-shell">
+
+                <ContactBar />
+
+                <div className="spn-main">
+
+                    <BrandLogo />
+
+                    <nav
+                        className="spn-desktop-nav"
+                        aria-label="Main navigation"
+                    >
+
+                        <NavLink to="/" end>
+                            Home
+                        </NavLink>
+
+                        <button
+                            ref={productButtonRef}
+                            type="button"
+                            className={`spn-products-trigger ${
+                                isProductsPage || megaOpen
+                                    ? "is-active"
+                                    : ""
+                            }`}
+                            aria-expanded={megaOpen}
+                            aria-controls="spi-products-mega-menu"
+                            onClick={() =>
+                                setMegaOpen((current) => !current)
+                            }
+                        >
+
+                            Products
+
+                            <ChevronDown
+                                size={15}
+                                className={
+                                    megaOpen
+                                        ? "spn-rotate"
+                                        : ""
+                                }
+                            />
+
+                        </button>
+
+                        {navigation.slice(1).map((item) => (
+
+                            <NavLink
+                                key={item.path}
+                                to={item.path}
+                            >
+
+                                {item.title}
+
+                            </NavLink>
+
+                        ))}
+
+                    </nav>
+
+                    <div className="spn-actions">
+
+                        <CatalogueButton />
+                        <EnquiryButton />
+
+                        <button
+                            ref={menuButtonRef}
+                            type="button"
+                            className="spn-mobile-toggle"
+                            aria-label={
+                                mobileOpen
+                                    ? "Close navigation"
+                                    : "Open navigation"
+                            }
+                            aria-expanded={mobileOpen}
+                            aria-controls="spi-mobile-menu"
+                            onClick={() =>
+                                setMobileOpen(
+                                    (current) => !current
+                                )
+                            }
+                        >
+
+                            {mobileOpen
+                                ? <X size={27} />
+                                : <Menu size={27} />}
+
                         </button>
 
                     </div>
 
                 </div>
 
-                {/* Mobile and Tablet Navigation */}
+                <AnimatePresence>
 
-                {menuOpen && (
-                    <div
-                        id="mobile-navigation"
-                        className="
-                            xl:hidden
-                            mt-4 pt-4
-                            border-t border-gray-300
-                            max-h-[65dvh] overflow-y-auto
-                        "
-                    >
+                    {megaOpen && (
+                        <MegaMenu onClose={closeMenus} />
+                    )}
 
-                        <ul className="flex flex-col gap-1">
+                </AnimatePresence>
 
-                            {navItems.map((item) => (
-                                <li key={item.name}>
+                <AnimatePresence>
 
-                                    <NavLink
-                                        to={item.path}
-                                        end={item.path === "/"}
-                                        onClick={() => setMenuOpen(false)}
-                                        className={({ isActive }) =>
-                                            `block px-4 py-3
-                                            rounded-lg font-medium
-                                            transition-colors
-                                            ${isActive
-                                                ? "bg-red-100 text-red-700"
-                                                : "text-gray-700 hover:bg-gray-100"
-                                            }`
-                                        }
-                                    >
-                                        {item.name}
-                                    </NavLink>
+                    {mobileOpen && (
+                        <MobileMenu onClose={closeMenus} />
+                    )}
 
-                                </li>
-                            ))}
+                </AnimatePresence>
 
-                        </ul>
-
-                        <button
-                            type="button"
-                            className="
-                                w-full mt-4 px-6 py-3
-                                rounded-full border border-red-700
-                                text-red-700 font-medium
-                                hover:bg-red-700 hover:text-white
-                                transition-colors
-                            "
-                        >
-                            Company Profile
-                        </button>
-                        <EnquiryIndicator />
-
-                    </div>
-                )}
-
-            </nav>
+            </div>
 
         </header>
-    );
-}
 
-export default Navbar;
+    );
+
+}

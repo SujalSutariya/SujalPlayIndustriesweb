@@ -10,6 +10,8 @@ import Contact from "../pages/Contact";
 import ProjectDetails from "../pages/ProjectDetails";
 import Gallery from "../pages/Gallery";
 
+
+
 import CategoryPage from "../pages/CategoryPage";
 import ProductDetails from "../pages/ProductDetails";
 import Enquiry from "../pages/Enquiry";
@@ -17,6 +19,7 @@ import Enquiry from "../pages/Enquiry";
 function AppRoutes() {
   return (
     <BrowserRouter>
+    
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
@@ -58,6 +61,9 @@ function AppRoutes() {
         />
 
       </Routes>
+      
+      
+
     </BrowserRouter>
   );
 }

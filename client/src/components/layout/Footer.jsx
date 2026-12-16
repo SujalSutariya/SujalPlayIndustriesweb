@@ -1,119 +1,583 @@
-function Footer() {
+
+import { useState } from "react";
+
+import { Link } from "react-router-dom";
+
+import {
+    ArrowUpRight,
+    ArrowUp,
+    ArrowRight,
+    MapPin,
+    Phone,
+    Mail,
+    MessageCircle,
+    Navigation
+} from "lucide-react";
+
+import * as categoryData from "../../data/productCategories";
+
+import {
+    company,
+    companyLocation,
+    getWhatsAppURL
+} from "../../config/company";
+
+import { brand } from "../../config/brand";
+
+import "./Footer.css";
+
+
+const categorySource =
+    categoryData.productCategories ||
+    categoryData.categories ||
+    categoryData.default ||
+    [];
+
+const categories = Array.isArray(categorySource)
+    ? categorySource
+    : [];
+
+const quickLinks = [
+    { name: "Home", url: "/" },
+    { name: "About Us", url: "/about" },
+    { name: "Our Projects", url: "/projects" },
+    { name: "Gallery", url: "/gallery" },
+    { name: "Contact Us", url: "/contact" },
+    { name: "My Enquiry", url: "/enquiry" }
+];
+
+const slugify = (value) =>
+    String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+const phoneURL = (value) =>
+    `tel:${String(value).replace(/[^\d+]/g, "")}`;
+
+
+/* =========================================
+   SOCIAL MEDIA SVG ICONS
+========================================= */
+
+function SocialIcon({ type }) {
+
     return (
-        <footer className="bg-black text-gray-300">
 
-            <div className="max-w-7xl mx-auto px-6 py-20">
+        <svg
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            fill="none"
+            aria-hidden="true"
+        >
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12">
+            {type === "instagram" && (
 
-                    {/* Company */}
+                <g
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                >
 
-                    <div>
+                    <rect
+                        x="3"
+                        y="3"
+                        width="18"
+                        height="18"
+                        rx="5"
+                    />
 
-                        <h2 className="text-3xl font-black text-white">
-                            Sujal Play
-                        </h2>
+                    <circle
+                        cx="12"
+                        cy="12"
+                        r="4"
+                    />
 
-                        <p className="mt-6 leading-7">
-                            Manufacturing premium playground,
+                    <circle
+                        cx="17.5"
+                        cy="6.8"
+                        r="1"
+                        fill="currentColor"
+                        stroke="none"
+                    />
+
+                </g>
+
+            )}
+
+            {type === "facebook" && (
+
+                <path
+                    fill="currentColor"
+                    d="M14 21v-8h2.8l.4-3H14V8.1c0-.9.3-1.5 1.6-1.5H17V4a19 19 0 0 0-2.3-.2c-2.4 0-4.1 1.5-4.1 4.3V10H8v3h2.6v8H14z"
+                />
+
+            )}
+
+            {type === "linkedin" && (
+
+                <g fill="currentColor">
+
+                    <circle cx="5.5" cy="5.5" r="2" />
+
+                    <rect
+                        x="4"
+                        y="9"
+                        width="3"
+                        height="11"
+                    />
+
+                    <path d="M10 9h3v1.5c.8-1.2 2-1.9 3.7-1.9 3.2 0 4.3 2 4.3 5V20h-3.2v-5.7c0-1.6-.4-2.7-2-2.7-1.8 0-2.6 1.3-2.6 3V20H10z" />
+
+                </g>
+
+            )}
+
+            {type === "youtube" && (
+
+                <g>
+
+                    <rect
+                        x="2"
+                        y="5"
+                        width="20"
+                        height="14"
+                        rx="4"
+                        fill="currentColor"
+                    />
+
+                    <path
+                        d="M10 9L16 12L10 15Z"
+                        fill="#232323"
+                    />
+
+                </g>
+
+            )}
+
+        </svg>
+
+    );
+
+}
+
+
+/* =========================================
+   FOOTER LOGO
+========================================= */
+
+function FooterBrand() {
+
+    const [failed, setFailed] =
+        useState(false);
+
+    return (
+
+        <Link
+            to="/"
+            className="spf-brand-logo"
+            aria-label="Sujal Play Industries home"
+        >
+
+            {!failed && brand.footerLogo ? (
+
+                <img
+                    src={brand.footerLogo}
+                    alt={brand.name}
+                    onError={() => setFailed(true)}
+                    loading="lazy"
+                />
+
+            ) : (
+
+                <div>
+
+                    <strong>
+                        <span>S</span>PI
+                    </strong>
+
+                    <small>
+                        SUJAL PLAY INDUSTRIES
+                    </small>
+
+                    <small>
+                        {brand.tagline}
+                    </small>
+
+                </div>
+
+            )}
+
+        </Link>
+
+    );
+
+}
+
+
+/* =========================================
+   MAIN FOOTER
+========================================= */
+
+export default function Footer() {
+
+    const whatsappURL = getWhatsAppURL(
+        "Hello Sujal Play Industries! I would like to discuss my requirements."
+    );
+
+    const socials = [
+        {
+            name: "Instagram",
+            type: "instagram",
+            url: company.social?.instagram
+        },
+        {
+            name: "Facebook",
+            type: "facebook",
+            url: company.social?.facebook
+        },
+        {
+            name: "LinkedIn",
+            type: "linkedin",
+            url: company.social?.linkedin
+        },
+        {
+            name: "YouTube",
+            type: "youtube",
+            url: company.social?.youtube
+        }
+    ].filter((item) => item.url);
+
+    const phones = [
+        ...new Set([
+            company.phone,
+            company.alternatePhone
+        ].filter(Boolean))
+    ];
+
+    const scrollToTop = () => {
+
+        const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        window.scrollTo({
+            top: 0,
+            behavior: reduced ? "instant" : "smooth"
+        });
+
+    };
+
+
+    return (
+
+        <footer className="spf-footer">
+
+            <div className="spf-wrap">
+
+
+                {/* TOP CALL TO ACTION */}
+
+
+
+
+                {/* MAIN FOOTER COLUMNS */}
+
+                <div className="spf-main">
+
+
+                    {/* COMPANY INFORMATION */}
+
+                    <div className="spf-company">
+
+                        <FooterBrand />
+
+                        <p>
+                            Established in 2005, Sujal Play
+                            Industries manufactures playground,
                             outdoor fitness and recreational
-                            equipment for schools, parks,
-                            industries and communities.
+                            equipment with a focus on quality,
+                            functionality and children's safety.
                         </p>
 
-                    </div>
 
-                    {/* Quick Links */}
+                        {socials.length > 0 && (
 
-                    <div>
+                            <div className="spf-socials">
 
-                        <h3 className="text-xl font-bold text-white mb-6">
-                            Quick Links
-                        </h3>
+                                {socials.map((social) => (
 
-                        <ul className="space-y-4">
+                                    <a
+                                        key={social.name}
+                                        href={social.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title={social.name}
+                                        aria-label={social.name}
+                                    >
 
-                            <li className="hover:text-red-500 cursor-pointer">Home</li>
+                                        <SocialIcon
+                                            type={social.type}
+                                        />
 
-                            <li className="hover:text-red-500 cursor-pointer">Products</li>
+                                    </a>
 
-                            <li className="hover:text-red-500 cursor-pointer">Projects</li>
+                                ))}
 
-                            <li className="hover:text-red-500 cursor-pointer">About</li>
+                            </div>
 
-                            <li className="hover:text-red-500 cursor-pointer">Contact</li>
-
-                        </ul>
-
-                    </div>
-
-                    {/* Products */}
-
-                    <div>
-
-                        <h3 className="text-xl font-bold text-white mb-6">
-                            Products
-                        </h3>
-
-                        <ul className="space-y-4">
-
-                            <li>Playground Equipment</li>
-
-                            <li>Outdoor Fitness</li>
-
-                            <li>Indoor Play</li>
-
-                            <li>Adventure Play</li>
-
-                            <li>Sports Equipment</li>
-
-                        </ul>
+                        )}
 
                     </div>
 
-                    {/* Contact */}
 
-                    <div>
+                    {/* QUICK LINKS */}
 
-                        <h3 className="text-xl font-bold text-white mb-6">
-                            Contact
-                        </h3>
+                    <div className="spf-column">
 
-                        <div className="space-y-4">
+                        <h3>Quick Links</h3>
 
-                            <p>Bharuch, Gujarat, India</p>
+                        <div className="spf-link-list">
 
-                            <p>+91 XXXXX XXXXX</p>
+                            {quickLinks.map((item) => (
 
-                            <p>info@sujalplay.com</p>
+                                <Link
+                                    key={item.url}
+                                    to={item.url}
+                                >
+                                    {item.name}
+                                </Link>
 
-                            <p>www.sujalplay.com</p>
+                            ))}
+
+                            {brand.profileAvailable ? (
+
+                                <a
+                                    href={brand.companyProfile}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Company Profile
+                                    <ArrowUpRight size={13} />
+                                </a>
+
+                            ) : (
+
+                                <Link to="/about">
+                                    Company Profile
+                                </Link>
+
+                            )}
+
+                            {brand.catalogueAvailable && brand.catalogue && (
+
+                                <a
+                                    href={brand.catalogue}
+                                    download="Sujal-Play-Industries-Catalogue.pdf"
+                                >
+                                    Download Catalogue
+                                    <ArrowUpRight size={13} />
+                                </a>
+
+                            )}
 
                         </div>
 
                     </div>
 
+
+                    {/* PRODUCT COLLECTIONS */}
+
+                    <div className="spf-column">
+
+                        <h3>Our Products</h3>
+
+                        <div className="spf-link-list">
+
+                            {categories.map((category) => (
+
+                                <Link
+                                    key={
+                                        category.id ||
+                                        category.slug ||
+                                        category.name
+                                    }
+                                    to={`/products/${category.slug ||
+                                        slugify(category.name)
+                                        }`}
+                                >
+
+                                    {category.name}
+
+                                </Link>
+
+                            ))}
+
+                            <Link
+                                to="/products"
+                                className="spf-all-products"
+                            >
+
+                                View All Collections
+
+                                <ArrowUpRight size={13} />
+
+                            </Link>
+
+                        </div>
+
+                    </div>
+
+
+                    {/* CONTACT INFORMATION */}
+
+                    <div className="spf-column spf-contact">
+
+                        <h3>Get in Touch</h3>
+
+                        <div className="spf-contact-item">
+
+                            <MapPin size={19} />
+
+                            <div>
+
+                                <strong>
+                                    Factory & Office
+                                </strong>
+
+                                <p>
+                                    {companyLocation.address ||
+                                        company.address}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        {phones.map((phone) => (
+
+                            <div
+                                className="spf-contact-item"
+                                key={phone}
+                            >
+
+                                <Phone size={17} />
+
+                                <a href={phoneURL(phone)}>
+                                    {phone}
+                                </a>
+
+                            </div>
+
+                        ))}
+
+                        {company.email && (
+
+                            <div className="spf-contact-item">
+
+                                <Mail size={18} />
+
+                                <a href={`mailto:${company.email}`}>
+                                    {company.email}
+                                </a>
+
+                            </div>
+
+                        )}
+
+                        {whatsappURL && (
+
+                            <div className="spf-contact-item">
+
+                                <MessageCircle size={19} />
+
+                                <a
+                                    href={whatsappURL}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Connect on WhatsApp
+                                </a>
+
+                            </div>
+
+                        )}
+
+                        <a
+                            href={companyLocation.directionsURL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="spf-directions"
+                        >
+
+                            <Navigation size={17} />
+
+                            Get Directions
+
+                            <ArrowUpRight size={15} />
+
+                        </a>
+
+                    </div>
+
                 </div>
 
-                <div className="border-t border-gray-800 mt-16 pt-8 flex flex-col md:flex-row justify-between items-center">
+
+                {/* BRAND MOTTO */}
+                {/* BRAND MOTTO */}
+
+                <div className="spf-motto">
+
+                    <div>
+
+                        <span>
+                            Khishiyon ka Khajana
+                        </span>
+
+                        <p>
+                            Play.{" "}
+                            <em>Learn.</em>{" "}
+                            Grow.
+                        </p>
+
+                    </div>
+
+                    <span className="spf-motto-small">
+                        KHUSHIYON KA KHAZANA...
+                    </span>
+
+                </div>
+
+                {/* COPYRIGHT */}
+
+                <div className="spf-bottom">
 
                     <p>
-                        © 2026 Sujal Play Industries. All Rights Reserved.
+                        © {new Date().getFullYear()}
+                        {" "}Sujal Play Industries.
+                        All rights reserved.
                     </p>
 
-                    <div className="flex gap-6 mt-6 md:mt-0">
+                    <div>
 
-                        <span className="hover:text-red-500 cursor-pointer">
-                            Instagram
+                        <span>
+                            Made in India
                         </span>
 
-                        <span className="hover:text-red-500 cursor-pointer">
-                            LinkedIn
-                        </span>
+                        <button
+                            type="button"
+                            onClick={scrollToTop}
+                            aria-label="Back to top"
+                            className="spf-back-top"
+                        >
 
-                        <span className="hover:text-red-500 cursor-pointer">
-                            Facebook
-                        </span>
+                            Back to Top
+
+                            <ArrowUp size={17} />
+
+                        </button>
 
                     </div>
 
@@ -122,7 +586,7 @@ function Footer() {
             </div>
 
         </footer>
-    );
-}
 
-export default Footer;
+    );
+
+}
