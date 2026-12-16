@@ -30,7 +30,7 @@ import {
     useReducedMotion
 } from "framer-motion";
 
-import * as categoryData from "../../data/productCategories";
+import { productCategories } from "../../data/productCategories";
 
 import {
     getEnquiryCount,
@@ -47,15 +47,7 @@ import "./Navbar.css";
    DYNAMIC PRODUCT CATEGORIES
 ========================================= */
 
-const categorySource =
-    categoryData.productCategories ||
-    categoryData.categories ||
-    categoryData.default ||
-    [];
-
-const categories = Array.isArray(categorySource)
-    ? categorySource
-    : [];
+const categories = productCategories;
 
 const slugify = (value) =>
     String(value || "")
@@ -688,6 +680,18 @@ export default function Navbar() {
 
     const location = useLocation();
 
+    return (
+        <NavbarContent
+            key={`${location.pathname}${location.search}`}
+        />
+    );
+
+}
+
+function NavbarContent() {
+
+    const location = useLocation();
+
     const navbarRef = useRef(null);
 
     const productButtonRef = useRef(null);
@@ -720,42 +724,106 @@ export default function Navbar() {
 
     /* CLOSE MENUS ON ROUTE CHANGE */
 
-    useEffect(() => {
 
-        closeMenus();
-
-    }, [location.pathname, location.search]);
 
 
     /* SMART SCROLL DETECTION */
+
     useEffect(() => {
-        let lastY = Math.max(0, window.scrollY);
+
+        let lastY = Math.max(
+            0,
+            window.scrollY
+        );
+
         let frame = 0;
-        setScrolled(lastY > 40);
-        setNavHidden(false);
 
         const update = () => {
-            frame = 0;
-            const y = Math.max(0, window.scrollY);
-            const delta = y - lastY;
-            setScrolled(y > 40);
-            if (y <= 80 || megaOpen || mobileOpen || navbarRef.current?.contains(document.activeElement) && document.activeElement?.matches(":focus-visible")) {
+
+            const currentY = Math.max(
+                0,
+                window.scrollY
+            );
+
+            const difference =
+                currentY - lastY;
+
+            setScrolled(currentY > 40);
+
+            // Always visible near the top.
+            if (currentY <= 80) {
+
                 setNavHidden(false);
-                lastY = y;
-            } else if (Math.abs(delta) >= 8) {
-                setNavHidden(delta > 0);
-                lastY = y;
+
+                lastY = currentY;
+
             }
+
+            // Keep visible while a menu is open.
+            else if (megaOpen || mobileOpen) {
+
+                setNavHidden(false);
+
+                lastY = currentY;
+
+            }
+
+            // Hide while scrolling down.
+            else if (difference > 8) {
+
+                setNavHidden(true);
+
+                lastY = currentY;
+
+            }
+
+            // Reveal while scrolling up.
+            else if (difference < -8) {
+
+                setNavHidden(false);
+
+                lastY = currentY;
+
+            }
+
+            frame = 0;
+
         };
-        const onScroll = () => {
-            if (!frame) frame = window.requestAnimationFrame(update);
+
+        const handleScroll = () => {
+
+            if (!frame) {
+
+                frame =
+                    window.requestAnimationFrame(
+                        update
+                    );
+
+            }
+
         };
-        window.addEventListener("scroll", onScroll, { passive: true });
+
+        window.addEventListener(
+            "scroll",
+            handleScroll,
+            { passive: true }
+        );
+
+        handleScroll();
+
         return () => {
-            window.removeEventListener("scroll", onScroll);
+
+            window.removeEventListener(
+                "scroll",
+                handleScroll
+            );
+
             window.cancelAnimationFrame(frame);
+
         };
-    }, [megaOpen, mobileOpen, location.pathname, location.search]);
+
+    }, [megaOpen, mobileOpen]);
+
 
     /* OUTSIDE CLICK AND ESCAPE */
 
@@ -875,11 +943,10 @@ export default function Navbar() {
                         <button
                             ref={productButtonRef}
                             type="button"
-                            className={`spn-products-trigger ${
-                                isProductsPage || megaOpen
-                                    ? "is-active"
-                                    : ""
-                            }`}
+                            className={`spn-products-trigger ${isProductsPage || megaOpen
+                                ? "is-active"
+                                : ""
+                                }`}
                             aria-expanded={megaOpen}
                             aria-controls="spi-products-mega-menu"
                             onClick={() =>

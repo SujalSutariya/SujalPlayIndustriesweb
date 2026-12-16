@@ -1,0 +1,1198 @@
+
+/* =========================================
+   SPI INDIA PRESENCE
+========================================= */
+
+.sip-presence {
+    --sip-red: #c90012;
+    --sip-accent: #ff777b;
+    --sip-green: #17221d;
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 80% 50%,
+            #33483a 0%,
+            transparent 60%
+        ),
+        #17221d;
+
+    color: #ffffff;
+
+    padding-block: clamp(40px, 6vw, 85px);
+
+    font-family: "Manrope", Arial, sans-serif;
+}
+
+.sip-presence * {
+    box-sizing: border-box;
+}
+
+.sip-wrap {
+    position: relative;
+    width: min(1320px, calc(100% - 64px));
+    margin-inline: auto;
+}
+
+.sip-decoration {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+
+    background-image:
+        linear-gradient(
+            #ffffff04 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            #ffffff04 1px,
+            transparent 1px
+        );
+
+    background-size: 45px 45px;
+
+    pointer-events: none;
+}
+
+.sip-main-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, .85fr)
+        minmax(0, 1.15fr);
+
+    align-items: center;
+    gap: clamp(25px, 5vw, 70px);
+}
+
+
+/* =========================================
+   LEFT CONTENT
+========================================= */
+
+.sip-kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #ff8589;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    line-height: 1.6;
+
+    margin-bottom: 20px;
+}
+
+.sip-kicker > span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+
+    background: #ff777b;
+
+    box-shadow:
+        0 0 0 5px #ff777b15;
+}
+
+.sip-content h2 {
+    font-family: "Space Grotesk", sans-serif;
+
+    font-size: clamp(2.6rem, 4.5vw, 4.8rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -.055em;
+
+    color: #ffffff;
+    margin: 0;
+}
+
+.sip-content h2 em {
+    display: block;
+    color: #ff777b;
+    font-style: normal;
+}
+
+.sip-description {
+    color: #c0cbc3;
+
+    font-size: 14px;
+    line-height: 1.9;
+
+    max-width: 510px;
+    margin: 24px 0 28px;
+}
+
+
+/* =========================================
+   PRESENCE STATISTICS
+========================================= */
+
+.sip-statistics {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    border-top: 1px solid #ffffff20;
+}
+
+.sip-stat {
+    display: flex;
+    flex-direction: column;
+
+    padding: 20px 10px 20px 0;
+
+    border-bottom: 1px solid #ffffff20;
+}
+
+.sip-stat strong {
+    color: #ffffff;
+
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(27px, 3vw, 42px);
+    font-weight: 700;
+    letter-spacing: -.045em;
+    line-height: 1.1;
+}
+
+.sip-stat > span {
+    margin-top: 8px;
+
+    color: #acb9af;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
+.sip-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+
+    margin-top: 30px;
+}
+
+.sip-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+
+    padding: 14px 20px;
+
+    background: #c90012;
+    color: #ffffff;
+
+    border-radius: 7px;
+
+    text-decoration: none;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    transition:
+        background .25s ease,
+        transform .25s ease;
+}
+
+.sip-primary:hover {
+    background: #a9000f;
+    transform: translateY(-3px);
+}
+
+.sip-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.sip-secondary:hover {
+    color: #ff8589;
+}
+
+
+/* =========================================
+   MAP CONTAINER
+========================================= */
+
+.sip-map-area {
+    position: relative;
+
+    min-width: 0;
+    padding: 20px;
+
+    border: 1px solid #ffffff18;
+    border-radius: 16px;
+
+    background: #ffffff03;
+}
+
+.sip-map-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    color: #a1b0a4;
+
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.sip-map-top > span:last-child {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.sip-map-top i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+
+    background: #ff777b;
+    box-shadow: 0 0 10px #ff777b;
+}
+
+.sip-map-stage {
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px 5px;
+
+    background:
+        radial-gradient(
+            circle,
+            #ffffff05,
+            transparent 70%
+        );
+}
+
+.sip-map-image {
+    position: relative;
+
+    width: min(100%, 480px);
+    line-height: 0;
+}
+
+.sip-map-image > img {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    /*
+       Converts a monochrome map to a muted
+       grey-green tone.
+    */
+
+    filter:
+        grayscale(1)
+        brightness(0)
+        invert(.72)
+        sepia(.15)
+        hue-rotate(80deg);
+
+    opacity: .65;
+
+    user-select: none;
+    pointer-events: none;
+}
+
+
+/* =========================================
+   LOCATION MARKERS
+========================================= */
+
+.sip-marker {
+    position: absolute;
+    z-index: 3;
+
+    display: grid;
+    place-items: center;
+
+    width: 28px;
+    height: 28px;
+
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+
+    background: transparent;
+
+    transform: translate(-50%, -50%);
+
+    cursor: pointer;
+}
+
+.sip-marker.is-active,
+.sip-marker:hover,
+.sip-marker:focus-visible {
+    z-index: 8;
+}
+
+.sip-marker-core {
+    position: relative;
+    z-index: 2;
+
+    display: grid;
+    place-items: center;
+
+    width: 10px;
+    height: 10px;
+
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+
+    background: #ff555d;
+
+    box-shadow:
+        0 0 12px #ff555d;
+}
+
+.sip-marker-pulse {
+    position: absolute;
+
+    width: 22px;
+    height: 22px;
+
+    border: 1px solid #ff555d;
+    border-radius: 50%;
+
+    background: #ff555d35;
+
+    animation:
+        sip-pulse 2.8s ease-out infinite;
+}
+
+.sip-marker-pulse.second {
+    animation-delay: 1.4s;
+}
+
+@keyframes sip-pulse {
+
+    0% {
+        transform: scale(.5);
+        opacity: .9;
+    }
+
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+
+}
+
+
+/* =========================================
+   HEADQUARTERS MARKER
+========================================= */
+
+.sip-marker.is-headquarters {
+    width: 34px;
+    height: 34px;
+}
+
+.sip-marker.is-headquarters .sip-marker-core {
+    width: 27px;
+    height: 27px;
+
+    color: #c90012;
+    background: #ffffff;
+    border: 2px solid #c90012;
+
+    box-shadow:
+        0 0 20px #ff555d60;
+}
+
+.sip-marker.is-headquarters .sip-marker-pulse {
+    width: 30px;
+    height: 30px;
+}
+
+.sip-marker.is-active .sip-marker-core {
+    box-shadow:
+        0 0 0 5px #ff555d40,
+        0 0 18px #ff555d80;
+}
+
+
+/* =========================================
+   MARKER TOOLTIP
+========================================= */
+
+.sip-marker-tooltip {
+    position: absolute;
+
+    bottom: calc(100% + 5px);
+    left: 50%;
+
+    transform:
+        translate(-50%, 5px);
+
+    min-width: 85px;
+
+    padding: 9px 12px;
+
+    background: #ffffff;
+    color: #232323;
+
+    border-radius: 5px;
+
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: center;
+    white-space: nowrap;
+
+    opacity: 0;
+    visibility: hidden;
+
+    pointer-events: none;
+
+    transition:
+        opacity .2s ease,
+        transform .2s ease,
+        visibility .2s ease;
+}
+
+.sip-marker-tooltip small {
+    display: block;
+
+    color: #777777;
+    font-size: 9px;
+    font-weight: 500;
+}
+
+.sip-marker:hover .sip-marker-tooltip,
+.sip-marker:focus-visible .sip-marker-tooltip {
+    opacity: 1;
+    visibility: visible;
+
+    transform:
+        translate(-50%, 0);
+}
+
+
+/* =========================================
+   LOCATION DETAIL PANEL
+========================================= */
+
+.sip-location-details {
+    position: absolute;
+    z-index: 10;
+
+    right: 20px;
+    bottom: 65px;
+
+    width: min(220px, calc(100% - 40px));
+
+    padding: 18px;
+
+    background: #ffffff;
+    color: #232323;
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 12px 35px #00000030;
+}
+
+.sip-details-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+
+    display: grid;
+    place-items: center;
+
+    border: 0;
+    background: transparent;
+
+    color: #666666;
+    cursor: pointer;
+}
+
+.sip-details-icon {
+    display: grid;
+    place-items: center;
+
+    width: 40px;
+    height: 40px;
+
+    background: #f4f3ee;
+    color: #c90012;
+
+    border-radius: 8px;
+
+    margin-bottom: 12px;
+}
+
+.sip-details-kicker {
+    display: block;
+
+    color: #c90012;
+
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .08em;
+
+    margin-bottom: 6px;
+}
+
+.sip-location-details h3 {
+    font-family: "Space Grotesk", sans-serif;
+
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.04em;
+
+    margin: 0;
+}
+
+.sip-details-state {
+    font-size: 11px;
+    color: #666666;
+    margin: 7px 0;
+}
+
+.sip-details-description {
+    color: #666666;
+    font-size: 11px;
+    line-height: 1.7;
+    margin: 12px 0;
+}
+
+.sip-details-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    color: #c90012;
+    font-size: 10px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+
+/* =========================================
+   MAP FALLBACK
+========================================= */
+
+.sip-map-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    min-height: 350px;
+    padding: 25px;
+
+    text-align: center;
+    color: #ffffff;
+}
+
+.sip-map-empty > svg {
+    color: #ff777b;
+    margin-bottom: 15px;
+}
+
+.sip-map-empty h3 {
+    font-size: 23px;
+    margin: 0;
+}
+
+.sip-map-empty p {
+    color: #acb9af;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   MAP LEGEND
+========================================= */
+
+.sip-legend {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    padding-top: 18px;
+
+    border-top: 1px solid #ffffff18;
+}
+
+.sip-legend > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #c0cbc3;
+    font-size: 10px;
+}
+
+.sip-legend-hq {
+    display: grid;
+    place-items: center;
+
+    width: 19px;
+    height: 19px;
+
+    color: #c90012;
+    background: #ffffff;
+
+    border-radius: 50%;
+}
+
+.sip-legend-dot {
+    width: 9px;
+    height: 9px;
+
+    background: #ff555d;
+    border: 1px solid #ffffff;
+    border-radius: 50%;
+}
+
+
+/* =========================================
+   BOTTOM CAPTION
+========================================= */
+
+.sip-bottom {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 35px;
+    padding-top: 20px;
+
+    border-top: 1px solid #ffffff20;
+
+    color: #a1b0a4;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .13em;
+}
+
+.sip-presence a:focus-visible,
+.sip-presence button:focus-visible {
+    outline: 2px solid #ff8589;
+    outline-offset: 4px;
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1023px) {
+
+    .sip-wrap {
+        width: calc(100% - 40px);
+    }
+
+    .sip-main-grid {
+        gap: 25px;
+    }
+
+    .sip-map-area {
+        padding: 15px;
+    }
+
+    .sip-location-details {
+        position: relative;
+
+        right: auto;
+        bottom: auto;
+
+        width: 100%;
+        margin-bottom: 15px;
+    }
+
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 767px) {
+
+    .sip-wrap {
+        width: calc(100% - 28px);
+    }
+
+    .sip-main-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .sip-content h2 {
+        font-size: clamp(
+            2.4rem,
+            9vw,
+            3.8rem
+        );
+    }
+
+    .sip-description {
+        font-size: 13px;
+        margin: 18px 0 24px;
+    }
+
+    .sip-stat {
+        padding-block: 17px;
+    }
+
+    .sip-actions {
+        gap: 15px;
+        margin-top: 24px;
+    }
+
+    .sip-map-area {
+        padding: 13px;
+        border-radius: 12px;
+    }
+
+    .sip-map-top {
+        font-size: 7px;
+    }
+
+    .sip-map-stage {
+        padding-block: 20px;
+    }
+
+    .sip-marker-core {
+        width: 9px;
+        height: 9px;
+    }
+
+    .sip-location-details {
+        padding: 16px;
+    }
+
+    .sip-legend {
+        gap: 10px;
+    }
+
+    .sip-legend > div {
+        font-size: 9px;
+    }
+
+    .sip-bottom {
+        font-size: 8px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sip-marker-pulse {
+        animation: none;
+        opacity: .2;
+    }
+
+    .sip-presence *,
+    .sip-presence *::before,
+    .sip-presence *::after {
+        transition-duration: .01ms !important;
+    }
+
+}
+
+/* =========================================
+   SPI INDIA MAP — PREMIUM NETWORK ANIMATION
+========================================= */
+
+.sip-map-image {
+    position: relative;
+    isolation: isolate;
+}
+
+.sip-map-image > img {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* =========================================
+   ANIMATED NETWORK OVERLAY
+========================================= */
+
+.sip-network {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 2;
+
+    overflow: visible;
+    pointer-events: none;
+}
+
+.sip-marker {
+    z-index: 4;
+}
+
+.sip-marker.is-active,
+.sip-marker:hover,
+.sip-marker:focus-visible {
+    z-index: 12;
+}
+
+
+/* =========================================
+   MAP FORMATION SCANNING LIGHT
+========================================= */
+
+.sip-map-scan {
+    position: absolute;
+
+    z-index: 2;
+
+    left: 0;
+    right: 0;
+    top: 0;
+
+    height: 15%;
+
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        #ffffff06,
+        #ff555d18,
+        transparent
+    );
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    animation:
+        sip-map-scan-reveal
+        1.5s
+        cubic-bezier(.22, 1, .36, 1)
+        forwards;
+}
+
+@keyframes sip-map-scan-reveal {
+
+    0% {
+        top: 0%;
+        opacity: 0;
+    }
+
+    15% {
+        opacity: .8;
+    }
+
+    75% {
+        opacity: .5;
+    }
+
+    100% {
+        top: 85%;
+        opacity: 0;
+    }
+
+}
+
+
+/* =========================================
+   PERMANENT BHARUCH LOCATION LABEL
+========================================= */
+
+.sip-hq-label {
+    position: absolute;
+    z-index: 6;
+
+    transform:
+        translate(-45%, 23px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    padding: 8px 12px;
+
+    background: #ffffff;
+    color: #232323;
+
+    border-radius: 5px;
+
+    text-align: center;
+    white-space: nowrap;
+
+    box-shadow:
+        0 8px 20px #00000030;
+
+    pointer-events: none;
+}
+
+.sip-hq-label::before {
+    content: "";
+
+    position: absolute;
+
+    left: 45%;
+    top: -4px;
+
+    width: 8px;
+    height: 8px;
+
+    background: #ffffff;
+
+    transform: rotate(45deg);
+}
+
+.sip-hq-label strong {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    line-height: 1.3;
+}
+
+.sip-hq-label span {
+    color: #777777;
+    font-size: 8px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+
+/* =========================================
+   HEADQUARTERS RADAR ANIMATION
+========================================= */
+
+.sip-marker.is-headquarters
+.sip-marker-pulse {
+
+    width: 30px;
+    height: 30px;
+
+    border: 1px solid #ff777b;
+
+    background: transparent;
+
+    animation:
+        sip-headquarters-radar
+        3.6s
+        ease-out
+        infinite;
+}
+
+.sip-marker.is-headquarters
+.sip-marker-pulse.second {
+
+    animation-delay: 1.8s;
+
+}
+
+@keyframes sip-headquarters-radar {
+
+    0% {
+        transform: scale(.7);
+        opacity: .8;
+    }
+
+    100% {
+        transform: scale(3);
+        opacity: 0;
+    }
+
+}
+
+
+/* =========================================
+   SOFT INSTALLATION MARKER GLOW
+========================================= */
+
+.sip-marker:not(.is-headquarters)
+.sip-marker-core {
+
+    box-shadow:
+        0 0 5px #ff555d,
+        0 0 15px #ff555d80;
+
+    animation:
+        sip-marker-glow
+        3.5s
+        ease-in-out
+        infinite;
+
+}
+
+.sip-marker:nth-child(3n)
+.sip-marker-core {
+
+    animation-delay: .6s;
+
+}
+
+.sip-marker:nth-child(4n)
+.sip-marker-core {
+
+    animation-delay: 1.3s;
+
+}
+
+@keyframes sip-marker-glow {
+
+    0%, 100% {
+        box-shadow:
+            0 0 5px #ff555d,
+            0 0 12px #ff555d60;
+    }
+
+    50% {
+        box-shadow:
+            0 0 9px #ff555d,
+            0 0 22px #ff555d90;
+    }
+
+}
+
+
+/* =========================================
+   LOCATION INFORMATION REVEAL
+========================================= */
+
+.sip-location-details {
+
+    animation:
+        sip-details-reveal
+        .35s
+        cubic-bezier(.22, 1, .36, 1)
+        both;
+
+}
+
+@keyframes sip-details-reveal {
+
+    from {
+        opacity: 0;
+        transform:
+            translateY(10px)
+            scale(.97);
+    }
+
+    to {
+        opacity: 1;
+        transform:
+            translateY(0)
+            scale(1);
+    }
+
+}
+
+
+/* =========================================
+   STATISTICS COUNTER TYPOGRAPHY
+========================================= */
+
+.sip-stat strong,
+.sip-stat strong > span {
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+
+/* =========================================
+   MOBILE OPTIMIZATION
+========================================= */
+
+@media (max-width: 767px) {
+
+    .sip-hq-label {
+        padding: 6px 8px;
+    }
+
+    .sip-hq-label strong {
+        font-size: 8px;
+    }
+
+    .sip-hq-label span {
+        font-size: 7px;
+    }
+
+    .sip-network {
+        opacity: .85;
+    }
+
+}
+
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sip-map-scan,
+    .sip-marker-pulse,
+    .sip-marker-core,
+    .sip-location-details {
+
+        animation: none !important;
+
+    }
+
+    .sip-map-scan {
+        display: none;
+    }
+
+}
+.sip-content h2 {
+    font-size: clamp(2.5rem, 3.6vw, 4rem);
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+}
+
+.sip-main-grid {
+    grid-template-columns:
+        minmax(0, 0.95fr)
+        minmax(0, 1.05fr);
+}
+
+.sip-map-image {
+    width: min(100%, 560px);
+}
+
+@media (max-width: 767px) {
+
+    .sip-main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sip-content h2 {
+        font-size: clamp(2.2rem, 8vw, 3.5rem);
+    }
+
+}

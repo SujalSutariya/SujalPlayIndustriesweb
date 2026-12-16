@@ -326,7 +326,7 @@ export default function CategoryPage() {
         [categorySlug]
     );
 
-    const filteredProducts = useMemo(() => {
+    const filteredProducts = (() => {
 
         const term = search.trim().toLowerCase();
 
@@ -363,7 +363,7 @@ export default function CategoryPage() {
 
         return result;
 
-    }, [products, activeSlug, search, sort]);
+    })();
 
     const selectCollection = (slug) => {
 

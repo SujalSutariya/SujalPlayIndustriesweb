@@ -6,7 +6,6 @@ import { Link } from "react-router-dom";
 import {
     ArrowUpRight,
     ArrowUp,
-    ArrowRight,
     MapPin,
     Phone,
     Mail,
@@ -14,7 +13,7 @@ import {
     Navigation
 } from "lucide-react";
 
-import * as categoryData from "../../data/productCategories";
+import { productCategories } from "../../data/productCategories";
 
 import {
     company,
@@ -26,16 +25,7 @@ import { brand } from "../../config/brand";
 
 import "./Footer.css";
 
-
-const categorySource =
-    categoryData.productCategories ||
-    categoryData.categories ||
-    categoryData.default ||
-    [];
-
-const categories = Array.isArray(categorySource)
-    ? categorySource
-    : [];
+const categories = productCategories;
 
 const quickLinks = [
     { name: "Home", url: "/" },
