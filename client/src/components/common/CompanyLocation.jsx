@@ -13,8 +13,9 @@ import { companyLocation } from "../../config/company";
 import "./CompanyLocation.css";
 
 
-export default function CompanyLocation() {
-
+export default function CompanyLocation({
+    showContactButton = true
+}) {
     return (
 
         <section className="spi-location-section">
@@ -76,13 +77,17 @@ export default function CompanyLocation() {
                                 <Navigation size={19} />
                             </a>
 
-                            <Link
-                                to="/contact"
-                                className="spi-location-secondary"
-                            >
-                                Contact Our Team
-                                <ArrowUpRight size={19} />
-                            </Link>
+                            {showContactButton && (
+
+                                <Link
+                                    to="/contact"
+                                    className="spi-location-secondary"
+                                >
+                                    Contact Our Team
+                                    <ArrowUpRight size={19} />
+                                </Link>
+
+                            )}
 
                         </div>
 

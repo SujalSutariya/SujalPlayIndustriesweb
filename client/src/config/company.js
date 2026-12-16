@@ -3,13 +3,17 @@ export const company = {
 
     established: 2005,
 
-    whatsapp: "919879607352",
+    whatsapp: "91XXXXXXXXXX",
 
-    phone: "919898117352",
+    phone: "",
 
-    email: "sujalplayind@gmail.com",
+    alternatePhone: "",
 
-    address: "Plot no 1303, Industrial Estate, GIDC Palej,Gujarat,India-392220",
+    email: "",
+
+    address: "Plot No. 1303, Bharuch, Gujarat, India",
+
+    businessHours: "",
 
     social: {
         instagram: "",

@@ -8,6 +8,7 @@ import Projects from "../pages/Projects";
 import About from "../pages/About";
 import Contact from "../pages/Contact";
 import ProjectDetails from "../pages/ProjectDetails";
+import Gallery from "../pages/Gallery";
 
 import CategoryPage from "../pages/CategoryPage";
 import ProductDetails from "../pages/ProductDetails";
@@ -47,6 +48,7 @@ function AppRoutes() {
             path="/projects/:projectSlug"
             element={<ProjectDetails />}
           />
+          <Route path="/gallery" element={<Gallery />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
         </Route>
