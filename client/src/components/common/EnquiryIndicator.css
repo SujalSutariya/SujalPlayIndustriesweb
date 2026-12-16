@@ -1,0 +1,73 @@
+.spi-enquiry-indicator {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+
+    transition:
+        background .25s ease,
+        color .25s ease;
+}
+
+.spi-enquiry-indicator:hover {
+    color: #c90012;
+    background: #c9001210;
+}
+
+.spi-enquiry-count {
+    position: absolute;
+
+    top: 1px;
+    right: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 19px;
+    height: 19px;
+
+    padding-inline: 4px;
+
+    border-radius: 30px;
+
+    background: #c90012;
+    color: #ffffff;
+
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.spi-enquiry-indicator:focus-visible {
+    outline: 2px solid #c90012;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+
+    .spi-enquiry-indicator {
+        width: 35px;
+        height: 35px;
+    }
+
+    .spi-enquiry-indicator > svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    .spi-enquiry-count {
+        min-width: 16px;
+        height: 16px;
+        font-size: 9px;
+    }
+}

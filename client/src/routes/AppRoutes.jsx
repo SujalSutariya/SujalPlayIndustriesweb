@@ -10,6 +10,7 @@ import Contact from "../pages/Contact";
 
 import CategoryPage from "../pages/CategoryPage";
 import ProductDetails from "../pages/ProductDetails";
+import Enquiry from "../pages/Enquiry";
 
 function AppRoutes() {
   return (
@@ -18,7 +19,20 @@ function AppRoutes() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/products" element={<Products />} />
-          <Route path="/products/:category" element={<CategoryPage />} />
+          <Route
+    path="/products"
+    element={<Products />}
+/>
+
+<Route
+    path="/products/:category"
+    element={<CategoryPage />}
+/>
+
+<Route
+    path="/products/:category/:productSlug"
+    element={<ProductDetails />}
+/>
           <Route
             path="/products/:category/:product"
             element={<ProductDetails />}
@@ -27,6 +41,10 @@ function AppRoutes() {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
         </Route>
+        <Route
+    path="/enquiry"
+    element={<Enquiry />}
+/>
 
       </Routes>
     </BrowserRouter>

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
+import EnquiryIndicator from "../common/EnquiryIndicator";
 
 const navItems = [
     { name: "Home", path: "/" },
@@ -210,6 +211,7 @@ function Navbar() {
                         >
                             Company Profile
                         </button>
+                        <EnquiryIndicator />
 
                     </div>
                 )}

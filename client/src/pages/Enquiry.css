@@ -1,0 +1,838 @@
+
+/* =========================================
+   SPI — ENQUIRY PAGE
+========================================= */
+
+.spe-page {
+    --spe-red: #c90012;
+    --spe-dark: #232323;
+    --spe-ivory: #f4f3ee;
+    --spe-muted: #666666;
+
+    background: #ffffff;
+    color: #232323;
+    font-family: "Manrope", Arial, sans-serif;
+}
+
+.spe-page *,
+.spe-page *::before,
+.spe-page *::after {
+    box-sizing: border-box;
+}
+
+.spe-wrap {
+    width: min(1320px, calc(100% - 64px));
+    margin-inline: auto;
+}
+
+.spe-page h1,
+.spe-page h2,
+.spe-page h3 {
+    font-family: "Space Grotesk", Arial, sans-serif;
+    font-weight: 700;
+}
+
+.spe-page em {
+    font-style: normal;
+    color: var(--spe-red);
+}
+
+.spe-kicker {
+    color: var(--spe-red);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    line-height: 1.5;
+    margin: 0 0 12px;
+}
+
+
+/* =========================================
+   HERO
+========================================= */
+
+.spe-hero {
+    background:
+        radial-gradient(
+            ellipse at 90% 50%,
+            #414141,
+            transparent 60%
+        ),
+        #232323;
+
+    color: #ffffff;
+    padding: 120px 0 40px;
+    overflow: hidden;
+}
+
+.spe-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    font-size: 12px;
+    color: #aaaaaa;
+    margin-bottom: 30px;
+}
+
+.spe-breadcrumb a {
+    color: #bbbbbb;
+    text-decoration: none;
+}
+
+.spe-breadcrumb a:hover,
+.spe-breadcrumb span {
+    color: #ffffff;
+}
+
+.spe-hero-grid {
+    display: grid;
+    grid-template-columns: 1.4fr .6fr;
+    align-items: center;
+    gap: 30px;
+}
+
+.spe-hero .spe-kicker {
+    color: #ff8589;
+}
+
+.spe-hero h1 {
+    font-size: clamp(3rem, 6vw, 6rem);
+    line-height: 1;
+    letter-spacing: -.06em;
+    margin: 0;
+}
+
+.spe-hero h1 em {
+    color: #ff6569;
+}
+
+.spe-hero-description {
+    max-width: 580px;
+    margin: 20px 0 0;
+    color: #cccccc;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.spe-hero-art {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+
+    color: #ff8589;
+}
+
+.spe-hero-art svg {
+    width: clamp(100px, 15vw, 210px);
+    height: auto;
+}
+
+.spe-hero-art span {
+    font-size: 10px;
+    letter-spacing: .15em;
+    color: #aaaaaa;
+}
+
+
+/* =========================================
+   CONTENT LAYOUT
+========================================= */
+
+.spe-content {
+    padding-block: clamp(32px, 5vw, 70px);
+}
+
+.spe-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.45fr)
+        minmax(0, 1fr);
+
+    align-items: start;
+    gap: clamp(25px, 4vw, 55px);
+}
+
+.spe-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.spe-section-heading h2 {
+    font-size: clamp(2rem, 3vw, 3.3rem);
+    line-height: 1.05;
+    letter-spacing: -.05em;
+    margin: 0;
+}
+
+.spe-section-heading > span {
+    font-size: 12px;
+    color: var(--spe-muted);
+}
+
+
+/* =========================================
+   SELECTED PRODUCT ITEMS
+========================================= */
+
+.spe-items {
+    display: grid;
+    gap: 12px;
+}
+
+.spe-item {
+    display: grid;
+    grid-template-columns:
+        minmax(110px, 165px)
+        minmax(0, 1fr);
+
+    gap: 20px;
+
+    padding: 14px;
+    border: 1px solid #e5e2dc;
+    border-radius: 12px;
+}
+
+.spe-item-image {
+    display: grid;
+    place-items: center;
+    min-height: 135px;
+
+    background: var(--spe-ivory);
+    border-radius: 8px;
+    color: var(--spe-red);
+    overflow: hidden;
+}
+
+.spe-item-image img {
+    width: 100%;
+    height: 100%;
+    max-height: 160px;
+    padding: 15px;
+    object-fit: contain;
+    transition: transform .4s ease;
+}
+
+.spe-item-image:hover img {
+    transform: scale(1.06);
+}
+
+.spe-item-info {
+    align-self: center;
+    min-width: 0;
+    padding-block: 5px;
+}
+
+.spe-item-category {
+    color: var(--spe-red);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    margin: 0 0 8px;
+}
+
+.spe-item-info > a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.spe-item-info h3 {
+    font-size: clamp(19px, 2vw, 25px);
+    letter-spacing: -.035em;
+    line-height: 1.2;
+    margin: 0 0 8px;
+}
+
+.spe-item-code {
+    color: #777777;
+    font-size: 11px;
+    margin: 0 0 10px;
+}
+
+.spe-item-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.spe-quantity {
+    display: flex;
+    align-items: center;
+    border: 1px solid #dedbd5;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.spe-quantity button {
+    width: 35px;
+    height: 35px;
+
+    display: grid;
+    place-items: center;
+
+    background: #f8f7f4;
+    color: #232323;
+    border: 0;
+    cursor: pointer;
+}
+
+.spe-quantity button:disabled {
+    opacity: .3;
+    cursor: not-allowed;
+}
+
+.spe-quantity span {
+    min-width: 35px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 13px;
+}
+
+.spe-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    border: 0;
+    background: transparent;
+    color: #777777;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.spe-remove:hover {
+    color: var(--spe-red);
+}
+
+.spe-list-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-block: 25px;
+}
+
+.spe-list-actions a,
+.spe-list-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--spe-red);
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.spe-confirm {
+    padding: 18px;
+    border: 1px solid #eac2c5;
+    border-radius: 8px;
+    background: #fff5f5;
+    margin-bottom: 20px;
+}
+
+.spe-confirm p {
+    font-size: 14px;
+    margin: 0 0 14px;
+}
+
+.spe-confirm > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.spe-confirm button {
+    border: 1px solid #dedbd5;
+    border-radius: 6px;
+    padding: 10px 15px;
+    background: #ffffff;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.spe-confirm button:last-child {
+    color: #ffffff;
+    background: var(--spe-red);
+    border-color: var(--spe-red);
+}
+
+.spe-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+
+    padding: 22px;
+    background: var(--spe-ivory);
+    border-radius: 10px;
+}
+
+.spe-notice > svg {
+    color: var(--spe-red);
+    flex-shrink: 0;
+}
+
+.spe-notice strong {
+    font-size: 14px;
+}
+
+.spe-notice p {
+    color: var(--spe-muted);
+    font-size: 12px;
+    line-height: 1.75;
+    margin: 7px 0 0;
+}
+
+
+/* =========================================
+   ENQUIRY SUMMARY
+========================================= */
+
+.spe-summary {
+    background: var(--spe-ivory);
+    border: 1px solid #e5e2dc;
+    border-radius: 14px;
+    padding: clamp(20px, 3vw, 35px);
+    min-width: 0;
+}
+
+.spe-summary-heading h2 {
+    font-size: clamp(1.8rem, 2.6vw, 2.6rem);
+    letter-spacing: -.045em;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.spe-summary-counts {
+    display: grid;
+    gap: 15px;
+    padding-block: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #dedbd5;
+}
+
+.spe-summary-counts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.spe-summary-counts span {
+    color: #666666;
+    font-size: 13px;
+}
+
+.spe-summary-counts strong {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 21px;
+}
+
+
+/* =========================================
+   CUSTOMER FORM
+========================================= */
+
+.spe-form {
+    display: grid;
+    gap: 17px;
+}
+
+.spe-form h3 {
+    font-size: 21px;
+    letter-spacing: -.035em;
+    margin: 0 0 2px;
+}
+
+.spe-field {
+    display: grid;
+    gap: 7px;
+}
+
+.spe-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #333333;
+}
+
+.spe-field input,
+.spe-field select,
+.spe-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 14px;
+
+    border: 1px solid #dedbd5;
+    border-radius: 6px;
+    background: #ffffff;
+
+    font-family: inherit;
+    font-size: 13px;
+    color: #232323;
+
+    outline: none;
+    transition: border-color .2s ease;
+}
+
+.spe-field input:focus,
+.spe-field select:focus,
+.spe-field textarea:focus {
+    border-color: var(--spe-red);
+    box-shadow: 0 0 0 2px #c9001215;
+}
+
+.spe-field textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.spe-primary-button,
+.spe-secondary-button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    padding: 15px 18px;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+
+    cursor: pointer;
+    transition: background .25s ease;
+}
+
+.spe-primary-button {
+    background: var(--spe-red);
+    color: #ffffff;
+}
+
+.spe-primary-button:hover {
+    background: #a9000f;
+}
+
+.spe-secondary-button {
+    background: #ffffff;
+    border-color: #dedbd5;
+    color: #232323;
+}
+
+.spe-secondary-button:hover {
+    background: #eae7df;
+}
+
+.spe-primary-button svg,
+.spe-secondary-button svg {
+    flex-shrink: 0;
+}
+
+.spe-whatsapp-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.spe-whatsapp-note svg {
+    color: #168244;
+    flex-shrink: 0;
+}
+
+.spe-whatsapp-note p {
+    font-size: 11px;
+    line-height: 1.7;
+    color: #666666;
+    margin: 0;
+}
+
+.spe-error,
+.spe-success {
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 12px;
+    margin: 0;
+    border-radius: 6px;
+}
+
+.spe-error {
+    background: #ffeded;
+    color: #a9000f;
+}
+
+.spe-success {
+    background: #e4f4e8;
+    color: #226e36;
+}
+
+
+/* =========================================
+   EMPTY ENQUIRY
+========================================= */
+
+.spe-empty {
+    min-height: 430px;
+    padding: 55px 20px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.spe-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 125px;
+    height: 125px;
+    margin-bottom: 25px;
+
+    border-radius: 50%;
+    background: var(--spe-ivory);
+    color: var(--spe-red);
+}
+
+.spe-empty h2 {
+    font-size: clamp(2rem, 4vw, 3.6rem);
+    letter-spacing: -.05em;
+    margin: 0;
+}
+
+.spe-empty > p:not(.spe-kicker) {
+    font-size: 14px;
+    color: #666666;
+    line-height: 1.8;
+    max-width: 440px;
+    margin: 15px 0 25px;
+}
+
+.spe-empty .spe-primary-button {
+    width: auto;
+    gap: 20px;
+}
+
+
+/* =========================================
+   CLOSING SECTION
+========================================= */
+
+.spe-closing {
+    padding-bottom: clamp(35px, 5vw, 65px);
+}
+
+.spe-closing-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 25px;
+
+    padding: clamp(25px, 4vw, 50px);
+    border-radius: 14px;
+    background: #232323;
+    color: #ffffff;
+}
+
+.spe-closing-inner .spe-kicker {
+    color: #ff8589;
+}
+
+.spe-closing-inner h2 {
+    font-size: clamp(1.9rem, 3.4vw, 3.5rem);
+    letter-spacing: -.045em;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.spe-closing-inner p:not(.spe-kicker) {
+    color: #cccccc;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 14px 0 0;
+}
+
+.spe-closing-inner > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 15px 24px;
+    background: var(--spe-red);
+    color: #ffffff;
+    border-radius: 35px;
+
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.spe-page button:focus-visible,
+.spe-page a:focus-visible {
+    outline: 2px solid var(--spe-red);
+    outline-offset: 4px;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+
+    .spe-wrap {
+        width: calc(100% - 40px);
+    }
+
+    .spe-grid {
+        gap: 24px;
+        grid-template-columns:
+            minmax(0, 1.2fr)
+            minmax(0, 1fr);
+    }
+
+    .spe-item {
+        grid-template-columns:
+            110px minmax(0, 1fr);
+        gap: 13px;
+    }
+}
+
+@media (max-width: 850px) {
+
+    .spe-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .spe-summary {
+        max-width: 100%;
+    }
+
+    .spe-item {
+        grid-template-columns:
+            145px minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+
+    .spe-wrap {
+        width: calc(100% - 28px);
+    }
+
+    .spe-hero {
+        padding: 100px 0 30px;
+    }
+
+    .spe-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .spe-hero h1 {
+        font-size: clamp(2.8rem, 12vw, 4rem);
+    }
+
+    .spe-hero-description {
+        font-size: 13px;
+        margin-top: 15px;
+    }
+
+    .spe-hero-art {
+        display: none;
+    }
+
+    .spe-breadcrumb {
+        font-size: 10px;
+        margin-bottom: 23px;
+    }
+
+    .spe-item {
+        grid-template-columns:
+            90px minmax(0, 1fr);
+
+        gap: 12px;
+        padding: 10px;
+    }
+
+    .spe-item-image {
+        min-height: 110px;
+    }
+
+    .spe-item-image img {
+        padding: 9px;
+    }
+
+    .spe-item-info h3 {
+        font-size: 18px;
+    }
+
+    .spe-item-category {
+        font-size: 9px;
+    }
+
+    .spe-item-controls {
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .spe-remove {
+        font-size: 11px;
+    }
+
+    .spe-quantity button {
+        width: 30px;
+        height: 32px;
+    }
+
+    .spe-quantity span {
+        min-width: 27px;
+    }
+
+    .spe-summary {
+        padding: 22px 17px;
+    }
+
+    .spe-notice {
+        padding: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .spe-page *,
+    .spe-page *::before,
+    .spe-page *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
