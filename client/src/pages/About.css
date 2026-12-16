@@ -1,0 +1,1306 @@
+
+/* =========================================
+   SPI ABOUT PAGE — GLOBAL
+========================================= */
+
+.spa-page {
+    --spa-red: #c90012;
+    --spa-dark: #232323;
+    --spa-ivory: #f4f3ee;
+    --spa-muted: #656565;
+
+    background: #ffffff;
+    color: #232323;
+    font-family: "Manrope", Arial, sans-serif;
+    min-width: 0;
+}
+
+.spa-page *,
+.spa-page *::before,
+.spa-page *::after {
+    box-sizing: border-box;
+}
+
+.spa-wrap {
+    width: min(1320px, calc(100% - 64px));
+    margin-inline: auto;
+}
+
+.spa-page h1,
+.spa-page h2,
+.spa-page h3 {
+    font-family: "Space Grotesk", Arial, sans-serif;
+    font-weight: 700;
+}
+
+.spa-page em {
+    color: var(--spa-red);
+    font-style: normal;
+}
+
+.spa-section {
+    padding-block: clamp(40px, 6vw, 85px);
+}
+
+.spa-ivory {
+    background: var(--spa-ivory);
+}
+
+.spa-dark {
+    background: var(--spa-dark);
+    color: #ffffff;
+}
+
+.spa-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .15em;
+    line-height: 1.6;
+    color: var(--spa-red);
+    margin: 0 0 14px;
+}
+
+.spa-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin-bottom: 34px;
+}
+
+.spa-section-heading h2 {
+    font-size: clamp(2.4rem, 4.8vw, 4.8rem);
+    line-height: 1;
+    letter-spacing: -.06em;
+    margin: 0;
+}
+
+.spa-section-description {
+    max-width: 340px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--spa-muted);
+    margin: 0;
+}
+
+.spa-dark .spa-kicker,
+.spa-dark em {
+    color: #ff777b;
+}
+
+.spa-dark .spa-section-description {
+    color: #cccccc;
+}
+
+
+/* =========================================
+   IMAGE SYSTEM
+========================================= */
+
+.spa-image {
+    position: relative;
+    overflow: hidden;
+    background: #e9e6df;
+}
+
+.spa-image > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.spa-image-placeholder {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    padding: 22px;
+
+    text-align: center;
+    color: #777777;
+
+    background-image:
+        linear-gradient(#00000006 1px, transparent 1px),
+        linear-gradient(90deg, #00000006 1px, transparent 1px);
+
+    background-size: 25px 25px;
+}
+
+.spa-image-placeholder > span {
+    font-size: 11px;
+    letter-spacing: .06em;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   HERO BANNER
+========================================= */
+
+.spa-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    background: #232323;
+    color: #ffffff;
+    min-height: 570px;
+
+    display: flex;
+    align-items: stretch;
+}
+
+.spa-hero-background {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background: #363636;
+}
+
+.spa-hero-background .spa-image-placeholder {
+    align-items: flex-end;
+    padding-right: 10%;
+    color: #777777;
+}
+
+.spa-hero-background .spa-image-placeholder svg {
+    width: 300px;
+    height: auto;
+}
+
+.spa-hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+
+    background:
+        linear-gradient(
+            90deg,
+            #121212f2 0%,
+            #151515d9 38%,
+            #17171765 100%
+        );
+}
+
+.spa-hero-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 115px 0 28px;
+}
+
+.spa-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: #cccccc;
+    margin-bottom: 38px;
+}
+
+.spa-breadcrumb a {
+    color: #cccccc;
+    text-decoration: none;
+}
+
+.spa-breadcrumb span {
+    color: #ffffff;
+}
+
+.spa-hero .spa-kicker {
+    color: #ff8589;
+}
+
+.spa-hero h1 {
+    font-size: clamp(3.2rem, 6.5vw, 7rem);
+    line-height: .99;
+    letter-spacing: -.065em;
+    margin: 0;
+    max-width: 1100px;
+}
+
+.spa-hero h1 em {
+    color: #ff777b;
+}
+
+.spa-hero-description {
+    max-width: 580px;
+    font-size: clamp(15px, 1.4vw, 19px);
+    line-height: 1.8;
+    color: #dddddd;
+    margin: 24px 0 0;
+}
+
+.spa-hero-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    padding-top: 20px;
+    margin-top: 50px;
+    border-top: 1px solid #ffffff30;
+}
+
+.spa-hero-bottom > span {
+    color: #cccccc;
+    font-size: 10px;
+    letter-spacing: .15em;
+}
+
+.spa-hero-bottom a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+#spa-about {
+    scroll-margin-top: 90px;
+}
+
+
+/* =========================================
+   INTRODUCTION
+========================================= */
+
+.spa-intro-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, .85fr)
+        minmax(0, 1.15fr);
+    align-items: start;
+    gap: clamp(28px, 5vw, 80px);
+}
+
+.spa-intro-visual {
+    position: sticky;
+    top: 110px;
+    padding-bottom: 80px;
+}
+
+.spa-intro-main {
+    aspect-ratio: 4 / 4.5;
+    width: 88%;
+    border-radius: 12px;
+}
+
+.spa-intro-inset {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+
+    width: 62%;
+    aspect-ratio: 4 / 3;
+
+    border: 6px solid #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 15px 40px #00000012;
+}
+
+.spa-established-stamp {
+    position: absolute;
+    top: 24px;
+    right: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+
+    background: var(--spa-red);
+    color: #ffffff;
+    padding: 20px 25px;
+    border-radius: 8px;
+}
+
+.spa-established-stamp strong {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 42px;
+    line-height: 1.1;
+}
+
+.spa-established-stamp span {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.spa-intro-copy h3 {
+    font-size: clamp(25px, 3vw, 37px);
+    letter-spacing: -.04em;
+    margin: 0 0 20px;
+}
+
+.spa-intro-copy p,
+.spa-infra-copy p,
+.spa-leader-copy > p:not(.spa-kicker),
+.spa-philosophy-copy > p:not(.spa-kicker) {
+    color: var(--spa-muted);
+    font-size: 15px;
+    line-height: 1.95;
+    margin: 0 0 17px;
+}
+
+
+/* =========================================
+   STATISTICS
+========================================= */
+
+.spa-statistics {
+    background: #232323;
+    color: #ffffff;
+}
+
+.spa-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.spa-stat {
+    position: relative;
+    padding: 35px 25px;
+    border-right: 1px solid #ffffff20;
+}
+
+.spa-stat:last-child {
+    border-right: 0;
+}
+
+.spa-stat-index {
+    display: block;
+    font-size: 10px;
+    color: #ff8589;
+    margin-bottom: 12px;
+}
+
+.spa-stat strong {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(2rem, 3.7vw, 4rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.055em;
+}
+
+.spa-stat p {
+    color: #cccccc;
+    font-size: 12px;
+    margin: 12px 0 0;
+}
+
+
+/* =========================================
+   OFFICE & FACTORY
+========================================= */
+
+.spa-facilities-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.spa-facility {
+    background: #ffffff;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.spa-facility-visual {
+    position: relative;
+}
+
+.spa-facility-visual .spa-image {
+    aspect-ratio: 16 / 10;
+}
+
+.spa-facility-visual > span {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+
+    width: 48px;
+    height: 48px;
+
+    display: grid;
+    place-items: center;
+
+    background: var(--spa-red);
+    color: #ffffff;
+    border-radius: 50%;
+
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.spa-facility-copy {
+    padding: clamp(20px, 3vw, 35px);
+}
+
+.spa-facility-copy h3 {
+    font-size: clamp(24px, 2.5vw, 33px);
+    letter-spacing: -.04em;
+    margin: 0 0 12px;
+}
+
+.spa-facility-copy strong {
+    color: var(--spa-red);
+    font-size: 13px;
+}
+
+.spa-facility-copy p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--spa-muted);
+    margin: 15px 0 0;
+}
+
+
+/* =========================================
+   JOURNEY / TIMELINE
+========================================= */
+
+.spa-timeline {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 30px;
+    padding-top: 20px;
+}
+
+.spa-timeline-line {
+    position: absolute;
+    top: 97px;
+    left: 0;
+    right: 0;
+    height: 2px;
+
+    background: #c9001240;
+    transform-origin: left center;
+}
+
+.spa-milestone-year {
+    display: flex;
+    align-items: center;
+
+    height: 55px;
+
+    color: var(--spa-red);
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: clamp(23px, 2.7vw, 36px);
+    letter-spacing: -.04em;
+}
+
+.spa-timeline-node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+
+    width: 26px;
+    height: 26px;
+    margin: 10px 0 26px;
+
+    background: #ffffff;
+    border: 1px solid var(--spa-red);
+    border-radius: 50%;
+}
+
+.spa-timeline-node > span {
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--spa-red);
+}
+
+.spa-milestone h3 {
+    font-size: 21px;
+    letter-spacing: -.035em;
+    line-height: 1.25;
+    margin: 0 0 12px;
+}
+
+.spa-milestone p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--spa-muted);
+    margin: 0;
+}
+
+
+/* =========================================
+   MANUFACTURING INFRASTRUCTURE
+========================================= */
+
+.spa-infra-intro {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(25px, 4vw, 55px);
+    margin-bottom: 40px;
+}
+
+.spa-infra-main {
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+}
+
+.spa-infra-copy p {
+    color: #cccccc;
+    font-size: 14px;
+}
+
+.spa-manufacturing-showcase {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.15fr)
+        minmax(0, .85fr);
+    align-items: stretch;
+    gap: 22px;
+}
+
+.spa-showcase-visual {
+    position: relative;
+    isolation: isolate;
+    min-height: 400px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #343434;
+}
+
+.spa-showcase-visual > .spa-image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+}
+
+.spa-showcase-visual::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background:
+        linear-gradient(
+            0deg,
+            #111111f0,
+            transparent 75%
+        );
+}
+
+.spa-showcase-number {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+
+    background: #232323b0;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 6px;
+}
+
+.spa-showcase-caption {
+    position: absolute;
+    left: 25px;
+    right: 25px;
+    bottom: 25px;
+}
+
+.spa-showcase-caption h3 {
+    font-size: clamp(25px, 3vw, 40px);
+    letter-spacing: -.04em;
+    margin: 0 0 10px;
+}
+
+.spa-showcase-caption p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #dddddd;
+    margin: 0;
+}
+
+.spa-showcase-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.spa-showcase-list button {
+    flex: 1;
+    display: grid;
+    grid-template-columns:
+        30px minmax(0, 1fr) 22px;
+    align-items: center;
+    gap: 15px;
+
+    padding: 20px;
+    border: 1px solid #ffffff20;
+    border-radius: 8px;
+
+    background: #ffffff06;
+    color: #ffffff;
+
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    transition: background .25s ease;
+}
+
+.spa-showcase-list button.is-active {
+    background: var(--spa-red);
+    border-color: var(--spa-red);
+}
+
+.spa-showcase-list button > span {
+    font-size: 11px;
+    color: #ffb3b5;
+}
+
+.spa-showcase-list h3 {
+    font-size: 17px;
+    margin: 0 0 7px;
+}
+
+.spa-showcase-list p {
+    font-size: 11px;
+    color: #cccccc;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.spa-showcase-list button.is-active p {
+    color: #ffffffe0;
+}
+
+
+/* =========================================
+   LEADERSHIP
+========================================= */
+
+.spa-leadership-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, .65fr)
+        minmax(0, 1.35fr);
+    align-items: center;
+    gap: clamp(30px, 7vw, 100px);
+}
+
+.spa-leader-visual {
+    position: relative;
+    max-width: 420px;
+    width: 100%;
+}
+
+.spa-leader-visual .spa-image {
+    aspect-ratio: 3 / 3.7;
+    border-radius: 12px;
+}
+
+.spa-leader-visual > span {
+    position: absolute;
+    right: 0;
+    bottom: 20px;
+
+    background: var(--spa-red);
+    color: #ffffff;
+    padding: 13px 18px;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+}
+
+.spa-leader-copy h2 {
+    font-size: clamp(2.4rem, 5vw, 5rem);
+    line-height: 1;
+    letter-spacing: -.06em;
+    margin: 0 0 25px;
+}
+
+.spa-leader-name {
+    border-top: 1px solid #dedbd5;
+    padding-top: 20px;
+    margin-top: 25px;
+}
+
+.spa-leader-name h3 {
+    font-size: 25px;
+    margin: 0 0 7px;
+}
+
+.spa-leader-name span {
+    color: var(--spa-red);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   VISION, MISSION & GOAL
+========================================= */
+
+.spa-purpose-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.spa-purpose-card {
+    position: relative;
+    overflow: hidden;
+
+    background: #ffffff;
+    border: 1px solid #dedbd5;
+    border-radius: 12px;
+
+    padding: clamp(22px, 3vw, 35px);
+}
+
+.spa-purpose-mission {
+    background: #232323;
+    color: #ffffff;
+    border-color: #232323;
+}
+
+.spa-purpose-top {
+    position: relative;
+    min-height: 170px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--spa-red);
+}
+
+.spa-purpose-top > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: #aaaaaa;
+    font-size: 11px;
+}
+
+.spa-purpose-top svg {
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+
+    transition: transform .45s ease;
+}
+
+.spa-purpose-card:hover svg {
+    transform: scale(1.07);
+}
+
+.spa-purpose-mission .spa-purpose-top {
+    color: #ff777b;
+}
+
+.spa-purpose-card h3 {
+    font-size: clamp(25px, 3vw, 35px);
+    letter-spacing: -.04em;
+    margin: 15px 0;
+}
+
+.spa-purpose-card p {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--spa-muted);
+    margin: 0;
+}
+
+.spa-purpose-mission p {
+    color: #cccccc;
+}
+
+
+/* =========================================
+   PLAY. LEARN. GROW.
+========================================= */
+
+.spa-philosophy-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    min-height: 440px;
+    display: flex;
+    align-items: center;
+
+    background: #232323;
+    color: #ffffff;
+}
+
+.spa-philosophy-banner > .spa-image {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+}
+
+.spa-philosophy-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+
+    background:
+        linear-gradient(
+            90deg,
+            #141414f0,
+            #14141445
+        );
+}
+
+.spa-philosophy-title {
+    padding-block: 50px;
+}
+
+.spa-philosophy-title .spa-kicker {
+    color: #ff8589;
+}
+
+.spa-philosophy-title h2 {
+    font-size: clamp(4.5rem, 10vw, 10rem);
+    line-height: .82;
+    letter-spacing: -.075em;
+    margin: 20px 0 0;
+}
+
+.spa-philosophy-title h2 em {
+    color: #ff777b;
+}
+
+.spa-philosophy-content {
+    padding-block: clamp(40px, 6vw, 85px);
+}
+
+.spa-philosophy-copy {
+    max-width: 1000px;
+}
+
+.spa-philosophy-copy h3 {
+    font-size: clamp(2rem, 4vw, 3.8rem);
+    letter-spacing: -.05em;
+    margin: 0 0 22px;
+}
+
+.spa-slogan {
+    display: block;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(25px, 4vw, 46px);
+    letter-spacing: -.04em;
+    color: var(--spa-red);
+    margin-top: 30px;
+}
+
+.spa-development-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 35px;
+}
+
+.spa-development-card {
+    background: var(--spa-ivory);
+    border-radius: 10px;
+    padding: 25px;
+}
+
+.spa-development-card > svg {
+    color: var(--spa-red);
+    margin-bottom: 18px;
+}
+
+.spa-development-card h3 {
+    font-size: 21px;
+    letter-spacing: -.03em;
+    margin: 0 0 10px;
+}
+
+.spa-development-card p {
+    color: var(--spa-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+
+/* =========================================
+   CLOSING CTA
+========================================= */
+
+.spa-closing {
+    padding-bottom: clamp(35px, 5vw, 70px);
+}
+
+.spa-closing-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 35px;
+
+    background: var(--spa-red);
+    color: #ffffff;
+    border-radius: 16px;
+
+    padding: clamp(30px, 5vw, 65px);
+}
+
+.spa-closing-inner .spa-kicker {
+    color: #ffffffb0;
+}
+
+.spa-closing-inner h2 {
+    font-size: clamp(2.8rem, 5vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -.06em;
+    margin: 0;
+}
+
+.spa-closing-inner p:not(.spa-kicker) {
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 20px 0 0;
+}
+
+.spa-closing-actions {
+    display: grid;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.spa-white-button,
+.spa-outline-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+
+    padding: 16px 23px;
+    border-radius: 40px;
+
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+
+    transition: transform .25s ease;
+}
+
+.spa-white-button {
+    background: #ffffff;
+    color: var(--spa-red);
+}
+
+.spa-outline-button {
+    border: 1px solid #ffffff80;
+    color: #ffffff;
+}
+
+.spa-white-button:hover,
+.spa-outline-button:hover {
+    transform: translateY(-3px);
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1023px) {
+
+    .spa-wrap {
+        width: calc(100% - 40px);
+    }
+
+    .spa-hero {
+        min-height: 520px;
+    }
+
+    .spa-intro-grid {
+        gap: 30px;
+    }
+
+    .spa-intro-visual {
+        position: relative;
+        top: auto;
+    }
+
+    .spa-stat {
+        padding: 28px 18px;
+    }
+
+    .spa-timeline {
+        gap: 18px;
+    }
+
+    .spa-manufacturing-showcase {
+        grid-template-columns: 1fr;
+    }
+
+    .spa-showcase-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .spa-purpose-grid {
+        gap: 13px;
+    }
+
+    .spa-purpose-card {
+        padding: 20px;
+    }
+
+    .spa-closing-inner {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 767px) {
+
+    .spa-wrap {
+        width: calc(100% - 28px);
+    }
+
+    .spa-hero {
+        min-height: 490px;
+    }
+
+    .spa-hero-content {
+        padding: 100px 0 25px;
+    }
+
+    .spa-breadcrumb {
+        margin-bottom: 28px;
+    }
+
+    .spa-hero h1 {
+        font-size: clamp(2.8rem, 9vw, 4.5rem);
+    }
+
+    .spa-hero-description {
+        font-size: 14px;
+    }
+
+    .spa-hero-bottom {
+        margin-top: 35px;
+    }
+
+    .spa-hero-bottom > span {
+        font-size: 8px;
+    }
+
+    .spa-hero-bottom a {
+        font-size: 10px;
+    }
+
+    .spa-section-heading {
+        margin-bottom: 25px;
+        gap: 15px;
+    }
+
+    .spa-section-heading h2 {
+        font-size: clamp(2.4rem, 9vw, 4rem);
+    }
+
+    .spa-intro-grid,
+    .spa-facilities-grid,
+    .spa-infra-intro,
+    .spa-leadership-grid,
+    .spa-purpose-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .spa-intro-visual {
+        max-width: 500px;
+        width: 100%;
+        margin-inline: auto;
+    }
+
+    .spa-intro-main {
+        aspect-ratio: 4 / 3.5;
+    }
+
+    .spa-intro-copy p,
+    .spa-infra-copy p,
+    .spa-leader-copy > p:not(.spa-kicker),
+    .spa-philosophy-copy > p:not(.spa-kicker) {
+        font-size: 14px;
+        line-height: 1.85;
+    }
+
+    .spa-stat-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .spa-stat {
+        padding: 24px 15px;
+    }
+
+    .spa-stat:nth-child(2) {
+        border-right: 0;
+    }
+
+    .spa-stat:nth-child(-n+2) {
+        border-bottom: 1px solid #ffffff20;
+    }
+
+    .spa-stat strong {
+        font-size: 32px;
+    }
+
+    .spa-stat p {
+        font-size: 10px;
+    }
+
+    .spa-timeline {
+        grid-template-columns: 1fr;
+        padding: 0 0 0 36px;
+        gap: 30px;
+    }
+
+    .spa-timeline-line {
+        top: 15px;
+        bottom: 0;
+        left: 12px;
+        width: 2px;
+        height: auto;
+    }
+
+    .spa-milestone {
+        position: relative;
+    }
+
+    .spa-milestone-year {
+        height: auto;
+        margin-bottom: 10px;
+    }
+
+    .spa-timeline-node {
+        position: absolute;
+        left: -36px;
+        top: 0;
+        margin: 0;
+    }
+
+    .spa-showcase-visual {
+        min-height: 330px;
+    }
+
+    .spa-showcase-list {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .spa-showcase-list button {
+        padding: 17px;
+    }
+
+    .spa-leader-visual {
+        width: min(100%, 320px);
+        margin-inline: auto;
+    }
+
+    .spa-purpose-grid {
+        gap: 15px;
+    }
+
+    .spa-purpose-top {
+        min-height: 140px;
+    }
+
+    .spa-philosophy-banner {
+        min-height: 380px;
+    }
+
+    .spa-philosophy-title h2 {
+        font-size: clamp(4.5rem, 19vw, 7rem);
+    }
+
+    .spa-development-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .spa-development-card {
+        padding: 22px;
+    }
+
+    .spa-closing-inner {
+        padding: 30px 24px;
+    }
+
+    .spa-closing-actions {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.spa-page a:focus-visible,
+.spa-page button:focus-visible {
+    outline: 2px solid #c90012;
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .spa-page *,
+    .spa-page *::before,
+    .spa-page *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+/* =========================================
+   ABOUT PAGE — CLIENTELE INTEGRATION
+========================================= */
+
+.spa-clientele-wrapper {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.spa-clientele-wrapper .sh-clientele {
+    width: 100%;
+    overflow: hidden;
+}
+
+.spa-clientele-wrapper .sh-clientele-heading h2 {
+    font-family: "Space Grotesk", Arial, sans-serif;
+    font-size: clamp(2rem, 4vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+}
