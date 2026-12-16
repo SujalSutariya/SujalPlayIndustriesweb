@@ -227,7 +227,7 @@
 }
 
 .sh-home .sh-clientele .sh-marquee-track {
-    animation-duration: 30s;
+    animation-duration: 170s;
 }
 
 /* Pause button */
@@ -288,4 +288,11 @@
     .sh-home .sh-clientele-controls {
         margin-top: 12px;
     }
+}
+.sh-home .sh-client-logo img {
+    filter: none;
+    opacity: 1;
+    width: 175px;
+    height: 80px;
+    object-fit: contain;
 }
