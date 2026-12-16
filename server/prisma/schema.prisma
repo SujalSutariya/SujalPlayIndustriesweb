@@ -1,0 +1,1597 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum AdminRole {
+  SUPER_ADMIN
+  CONTENT_MANAGER
+  SALES_MANAGER
+}
+
+enum AdminStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  DOCUMENT
+}
+
+// ==========================================
+// ADMIN USERS
+// ==========================================
+
+model AdminUser {
+  id          String      @id @default(uuid()) @db.Uuid
+  authUserId  String      @unique @db.Uuid
+  name        String      @db.VarChar(150)
+  email       String      @unique @db.VarChar(255)
+  role        AdminRole   @default(CONTENT_MANAGER)
+  status      AdminStatus @default(ACTIVE)
+  lastLoginAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  uploadedMedia Media[]
+
+  assignedEnquiries    Enquiry[]              @relation("EnquiryAssignee")
+  createdEnquiries     Enquiry[]              @relation("EnquiryCreator")
+  enquiryNotes         EnquiryNote[]
+  enquiryStatusChanges EnquiryStatusHistory[]
+  assignedFollowUps    EnquiryFollowUp[]      @relation("FollowUpAssignee")
+  createdFollowUps     EnquiryFollowUp[]      @relation("FollowUpCreator")
+
+  auditLogs        AuditLog[]
+  contentRevisions ContentRevision[]
+
+  @@index([role, status])
+  @@map("admin_users")
+}
+
+// ==========================================
+// CENTRAL MEDIA LIBRARY
+// ==========================================
+
+model Media {
+  id           String    @id @default(uuid()) @db.Uuid
+  originalName String    @db.VarChar(255)
+  fileName     String    @db.VarChar(255)
+  bucket       String    @db.VarChar(100)
+  storagePath  String
+  type         MediaType
+  mimeType     String    @db.VarChar(100)
+  sizeBytes    BigInt
+  width        Int?
+  height       Int?
+  title        String?   @db.VarChar(200)
+  altText      String?   @db.VarChar(300)
+  isPublic     Boolean   @default(false)
+  uploadedById String?   @db.Uuid
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  uploadedBy AdminUser? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  categoryCovers    Category[]            @relation("CategoryCover")
+  subcategoryCovers Subcategory[]         @relation("SubcategoryCover")
+  productCovers     Product[]             @relation("ProductCover")
+  productMedia      ProductMedia[]
+  projectCovers     Project[]             @relation("ProjectCover")
+  projectMedia      ProjectMedia[]
+  galleryItems      GalleryItem[]
+  homepageCovers    HomepageSection[]     @relation("HomepageCover")
+  homepageItemMedia HomepageSectionItem[]
+  aboutCovers       AboutSection[]        @relation("AboutCover")
+  aboutItemMedia    AboutSectionItem[]
+
+  clientLogos       Client[]      @relation("ClientLogo")
+  industryImages    Industry[]    @relation("IndustryImage")
+  testimonialImages Testimonial[] @relation("TestimonialImage")
+
+  companyLogos       CompanySettings[] @relation("CompanyLogo")
+  companyFooterLogos CompanySettings[] @relation("CompanyFooterLogo")
+  companyFavicons    CompanySettings[] @relation("CompanyFavicon")
+  companyMaps        CompanySettings[] @relation("CompanyMap")
+
+  documents Document[]
+  seoImages SeoPage[]
+
+  @@unique([bucket, storagePath])
+  @@index([type, deletedAt])
+  @@index([createdAt])
+  @@map("media")
+}
+
+// ==========================================
+// PRODUCT CATEGORIES
+// ==========================================
+
+model Category {
+  id               String        @id @default(uuid()) @db.Uuid
+  name             String        @db.VarChar(150)
+  slug             String        @unique @db.VarChar(180)
+  description      String?
+  coverMediaId     String?       @db.Uuid
+  hasSubcategories Boolean       @default(false)
+  displayOrder     Int           @default(0)
+  status           ContentStatus @default(DRAFT)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  deletedAt        DateTime?
+
+  coverMedia Media? @relation("CategoryCover", fields: [coverMediaId], references: [id], onDelete: Restrict)
+
+  homepageItems HomepageSectionItem[]
+  subcategories Subcategory[]
+  products      Product[]
+
+  translations CategoryTranslation[]
+
+  @@index([status, deletedAt, displayOrder])
+  @@map("categories")
+}
+
+// ==========================================
+// PRODUCT SUBCATEGORIES
+// ==========================================
+
+model Subcategory {
+  id           String        @id @default(uuid()) @db.Uuid
+  categoryId   String        @db.Uuid
+  name         String        @db.VarChar(150)
+  slug         String        @db.VarChar(180)
+  description  String?
+  coverMediaId String?       @db.Uuid
+  displayOrder Int           @default(0)
+  status       ContentStatus @default(DRAFT)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  coverMedia Media? @relation("SubcategoryCover", fields: [coverMediaId], references: [id], onDelete: Restrict)
+
+  products Product[] @relation("ProductSubcategory")
+
+  translations SubcategoryTranslation[]
+
+  @@unique([categoryId, slug])
+  @@unique([id, categoryId])
+  @@index([categoryId, status, deletedAt, displayOrder])
+  @@map("subcategories")
+}
+
+// ==========================================
+// PRODUCTS
+// ==========================================
+
+model Product {
+  id               String        @id @default(uuid()) @db.Uuid
+  code             String        @unique @db.VarChar(80)
+  name             String        @db.VarChar(200)
+  slug             String        @db.VarChar(220)
+  categoryId       String        @db.Uuid
+  subcategoryId    String?       @db.Uuid
+  shortDescription String?
+  description      String?
+  coverMediaId     String?       @db.Uuid
+  isFeatured       Boolean       @default(false)
+  displayOrder     Int           @default(0)
+  status           ContentStatus @default(DRAFT)
+  version          Int           @default(1)
+  publishedAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  deletedAt        DateTime?
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  subcategory Subcategory? @relation("ProductSubcategory", fields: [subcategoryId, categoryId], references: [id, categoryId], onDelete: Restrict)
+
+  coverMedia Media? @relation("ProductCover", fields: [coverMediaId], references: [id], onDelete: Restrict)
+
+  media           ProductMedia[]
+  specifications  ProductSpecification[]
+  projectProducts ProjectProduct[]
+
+  enquiryItems EnquiryItem[]
+
+  translations ProductTranslation[]
+
+  @@unique([categoryId, slug])
+  @@index([categoryId, status, deletedAt, displayOrder])
+  @@index([subcategoryId, status])
+  @@index([isFeatured, status])
+  @@index([createdAt])
+  @@map("products")
+}
+
+// ==========================================
+// PRODUCT MEDIA RELATIONSHIP
+// ==========================================
+
+model ProductMedia {
+  id           String   @id @default(uuid()) @db.Uuid
+  productId    String   @db.Uuid
+  mediaId      String   @db.Uuid
+  caption      String?  @db.VarChar(300)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, mediaId])
+  @@index([productId, displayOrder])
+  @@index([mediaId])
+  @@map("product_media")
+}
+
+// ==========================================
+// CUSTOM PRODUCT SPECIFICATIONS
+// ==========================================
+
+model ProductSpecification {
+  id           String   @id @default(uuid()) @db.Uuid
+  productId    String   @db.Uuid
+  key          String   @db.VarChar(100)
+  label        String   @db.VarChar(150)
+  value        String
+  unit         String?  @db.VarChar(30)
+  displayOrder Int      @default(0)
+  isVisible    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  translations SpecificationTranslation[]
+
+  @@unique([productId, key])
+  @@index([productId, displayOrder])
+  @@map("product_specifications")
+}
+
+// ==========================================
+// PROJECTS AND GALLERY ENUMS
+// ==========================================
+
+enum ProjectSector {
+  EDUCATION
+  PUBLIC_PARK
+  RESIDENTIAL
+  INDUSTRIAL
+  CORPORATE
+  GOVERNMENT
+  CSR
+  COMMERCIAL
+  HOSPITALITY
+  OTHER
+}
+
+enum ProjectStage {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum LocationType {
+  HEADQUARTERS
+  INSTALLATION
+}
+
+// ==========================================
+// INSTALLATION PROJECTS
+// ==========================================
+
+model Project {
+  id         String        @id @default(uuid()) @db.Uuid
+  name       String        @db.VarChar(200)
+  slug       String        @unique @db.VarChar(220)
+  clientName String?       @db.VarChar(200)
+  sector     ProjectSector @default(OTHER)
+  stage      ProjectStage  @default(COMPLETED)
+
+  city    String  @db.VarChar(150)
+  state   String  @db.VarChar(150)
+  country String  @default("India") @db.VarChar(100)
+  address String?
+
+  shortDescription String?
+  description      String?
+  scopeOfWork      String?
+  completionDate   DateTime? @db.Date
+
+  coverMediaId String? @db.Uuid
+
+  isFeatured   Boolean @default(false)
+  showOnMap    Boolean @default(false)
+  displayOrder Int     @default(0)
+
+  status  ContentStatus @default(DRAFT)
+  version Int           @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  coverMedia    Media?                @relation("ProjectCover", fields: [coverMediaId], references: [id], onDelete: Restrict)
+  homepageItems HomepageSectionItem[]
+  media         ProjectMedia[]
+  products      ProjectProduct[]
+  locations     ProjectLocation[]
+  galleryItems  GalleryItem[]
+
+  enquiries    Enquiry[]
+  translations ProjectTranslation[]
+
+  @@index([status, deletedAt, displayOrder])
+  @@index([sector, status])
+  @@index([state, city])
+  @@index([isFeatured, status])
+  @@index([showOnMap, status])
+  @@index([completionDate])
+  @@map("projects")
+}
+
+// ==========================================
+// PROJECT PHOTOGRAPHS AND VIDEOS
+// ==========================================
+
+model ProjectMedia {
+  id        String @id @default(uuid()) @db.Uuid
+  projectId String @db.Uuid
+  mediaId   String @db.Uuid
+
+  caption      String? @db.VarChar(300)
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  media   Media   @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([projectId, mediaId])
+  @@index([projectId, displayOrder])
+  @@index([mediaId])
+  @@map("project_media")
+}
+
+// ==========================================
+// PRODUCTS INSTALLED IN PROJECTS
+// ==========================================
+
+model ProjectProduct {
+  id        String @id @default(uuid()) @db.Uuid
+  projectId String @db.Uuid
+  productId String @db.Uuid
+
+  quantity     Int?
+  notes        String?
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([projectId, productId])
+  @@index([projectId, displayOrder])
+  @@index([productId])
+  @@map("project_products")
+}
+
+// ==========================================
+// WEBSITE GALLERY
+// ==========================================
+
+model GalleryItem {
+  id        String  @id @default(uuid()) @db.Uuid
+  mediaId   String  @db.Uuid
+  projectId String? @db.Uuid
+
+  title       String? @db.VarChar(200)
+  description String?
+  category    String? @db.VarChar(150)
+
+  city  String? @db.VarChar(150)
+  state String? @db.VarChar(150)
+
+  isFeatured   Boolean @default(false)
+  displayOrder Int     @default(0)
+
+  status  ContentStatus @default(DRAFT)
+  version Int           @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  media   Media    @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@index([status, deletedAt, displayOrder])
+  @@index([projectId])
+  @@index([mediaId])
+  @@index([category, status])
+  @@index([isFeatured, status])
+  @@map("gallery_items")
+}
+
+// ==========================================
+// INDIA PRESENCE MAP LOCATIONS
+// ==========================================
+
+model InstallationLocation {
+  id   String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(200)
+  slug String @unique @db.VarChar(220)
+
+  type LocationType @default(INSTALLATION)
+
+  city    String @db.VarChar(150)
+  state   String @db.VarChar(150)
+  country String @default("India") @db.VarChar(100)
+
+  description String?
+
+  latitude  Decimal? @db.Decimal(9, 6)
+  longitude Decimal? @db.Decimal(9, 6)
+
+  mapX Decimal? @db.Decimal(6, 3)
+  mapY Decimal? @db.Decimal(6, 3)
+
+  displayOrder Int @default(0)
+
+  status  ContentStatus @default(DRAFT)
+  version Int           @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  projects ProjectLocation[]
+
+  @@index([status, deletedAt, displayOrder])
+  @@index([state, city])
+  @@index([type, status])
+  @@map("installation_locations")
+}
+
+// ==========================================
+// PROJECT AND MAP LOCATION RELATIONSHIP
+// ==========================================
+
+model ProjectLocation {
+  id         String @id @default(uuid()) @db.Uuid
+  projectId  String @db.Uuid
+  locationId String @db.Uuid
+
+  createdAt DateTime @default(now())
+
+  project  Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  location InstallationLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  @@unique([projectId, locationId])
+  @@index([locationId])
+  @@map("project_locations")
+}
+
+// ==========================================
+// WEBSITE CONTENT ENUMS
+// ==========================================
+
+enum HomepageSectionType {
+  HERO
+  CLIENTELE
+  ABOUT
+  PRODUCT_COLLECTIONS
+  INDUSTRIES
+  MANUFACTURING
+  WHY_CHOOSE
+  INDIA_PRESENCE
+  FEATURED_INSTALLATIONS
+  TESTIMONIALS
+  CLOSING_CTA
+}
+
+enum AboutSectionType {
+  HERO
+  INTRODUCTION
+  STATISTICS
+  FACILITIES
+  JOURNEY
+  INFRASTRUCTURE
+  LEADERSHIP
+  VISION_MISSION_GOAL
+  PHILOSOPHY
+  CLIENTELE
+  LOCATION
+  CLOSING_CTA
+}
+
+enum DocumentType {
+  PRODUCT_CATALOGUE
+  COMPANY_PROFILE
+}
+
+// ==========================================
+// HOMEPAGE SECTIONS
+// ==========================================
+
+model HomepageSection {
+  id         String              @id @default(uuid()) @db.Uuid
+  sectionKey String              @unique @db.VarChar(100)
+  type       HomepageSectionType
+
+  kicker      String? @db.VarChar(200)
+  heading     String?
+  highlight   String?
+  description String?
+
+  buttonText String? @db.VarChar(100)
+  buttonLink String?
+
+  secondaryButtonText String? @db.VarChar(100)
+  secondaryButtonLink String?
+
+  coverMediaId String? @db.Uuid
+
+  settings Json?
+
+  isVisible    Boolean       @default(true)
+  displayOrder Int           @default(0)
+  status       ContentStatus @default(DRAFT)
+  version      Int           @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  coverMedia Media? @relation("HomepageCover", fields: [coverMediaId], references: [id], onDelete: Restrict)
+
+  items HomepageSectionItem[]
+
+  @@index([status, isVisible, displayOrder])
+  @@map("homepage_sections")
+}
+
+// ==========================================
+// HOMEPAGE SECTION ITEMS
+// ==========================================
+
+model HomepageSectionItem {
+  id        String @id @default(uuid()) @db.Uuid
+  sectionId String @db.Uuid
+
+  itemKey String @db.VarChar(100)
+
+  title       String? @db.VarChar(250)
+  subtitle    String? @db.VarChar(250)
+  description String?
+
+  value String? @db.VarChar(150)
+  icon  String? @db.VarChar(100)
+
+  mediaId    String? @db.Uuid
+  categoryId String? @db.Uuid
+  projectId  String? @db.Uuid
+
+  linkText String? @db.VarChar(100)
+  linkUrl  String?
+
+  settings Json?
+
+  displayOrder Int     @default(0)
+  isVisible    Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  section  HomepageSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  media    Media?          @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  category Category?       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  project  Project?        @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@unique([sectionId, itemKey])
+  @@index([sectionId, isVisible, displayOrder])
+  @@index([mediaId])
+  @@index([categoryId])
+  @@index([projectId])
+  @@map("homepage_section_items")
+}
+
+// ==========================================
+// ABOUT US PAGE SECTIONS
+// ==========================================
+
+model AboutSection {
+  id         String           @id @default(uuid()) @db.Uuid
+  sectionKey String           @unique @db.VarChar(100)
+  type       AboutSectionType
+
+  kicker      String? @db.VarChar(200)
+  heading     String?
+  highlight   String?
+  description String?
+
+  coverMediaId String? @db.Uuid
+
+  settings Json?
+
+  isVisible    Boolean       @default(true)
+  displayOrder Int           @default(0)
+  status       ContentStatus @default(DRAFT)
+  version      Int           @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  coverMedia Media? @relation("AboutCover", fields: [coverMediaId], references: [id], onDelete: Restrict)
+
+  items AboutSectionItem[]
+
+  @@index([status, isVisible, displayOrder])
+  @@map("about_sections")
+}
+
+// ==========================================
+// ABOUT US SECTION ITEMS
+// ==========================================
+
+model AboutSectionItem {
+  id        String @id @default(uuid()) @db.Uuid
+  sectionId String @db.Uuid
+
+  itemKey String @db.VarChar(100)
+
+  title       String? @db.VarChar(250)
+  subtitle    String? @db.VarChar(250)
+  description String?
+
+  value     String? @db.VarChar(150)
+  yearLabel String? @db.VarChar(50)
+  icon      String? @db.VarChar(100)
+
+  mediaId String? @db.Uuid
+
+  settings Json?
+
+  displayOrder Int     @default(0)
+  isVisible    Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  section AboutSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  media   Media?       @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([sectionId, itemKey])
+  @@index([sectionId, isVisible, displayOrder])
+  @@index([mediaId])
+  @@map("about_section_items")
+}
+
+// ==========================================
+// CLIENTELE MANAGEMENT
+// ==========================================
+
+model Client {
+  id String @id @default(uuid()) @db.Uuid
+
+  name String @db.VarChar(200)
+  slug String @unique @db.VarChar(220)
+
+  description String?
+  websiteUrl  String?
+  sector      String? @db.VarChar(150)
+
+  logoMediaId String? @db.Uuid
+
+  showOnHomepage Boolean @default(true)
+  showOnAbout    Boolean @default(true)
+
+  displayOrder Int           @default(0)
+  status       ContentStatus @default(DRAFT)
+  version      Int           @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  logo Media? @relation("ClientLogo", fields: [logoMediaId], references: [id], onDelete: Restrict)
+
+  @@index([status, deletedAt, displayOrder])
+  @@index([showOnHomepage, status])
+  @@index([showOnAbout, status])
+  @@index([logoMediaId])
+  @@map("clients")
+}
+
+// ==========================================
+// INDUSTRIES WE SERVE
+// ==========================================
+
+model Industry {
+  id String @id @default(uuid()) @db.Uuid
+
+  name String @db.VarChar(200)
+  slug String @unique @db.VarChar(220)
+
+  shortDescription String?
+  description      String?
+
+  imageMediaId String? @db.Uuid
+  icon         String? @db.VarChar(100)
+
+  linkUrl String?
+
+  displayOrder Int           @default(0)
+  status       ContentStatus @default(DRAFT)
+  version      Int           @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  image Media? @relation("IndustryImage", fields: [imageMediaId], references: [id], onDelete: Restrict)
+
+  @@index([status, deletedAt, displayOrder])
+  @@index([imageMediaId])
+  @@map("industries")
+}
+
+// ==========================================
+// CUSTOMER TESTIMONIALS
+// ==========================================
+
+model Testimonial {
+  id String @id @default(uuid()) @db.Uuid
+
+  customerName String  @db.VarChar(150)
+  designation  String? @db.VarChar(150)
+  organization String? @db.VarChar(200)
+
+  city  String? @db.VarChar(150)
+  state String? @db.VarChar(150)
+
+  quote  String
+  rating Int?
+
+  imageMediaId String? @db.Uuid
+
+  consentAt  DateTime?
+  reviewDate DateTime? @db.Date
+
+  showOnHomepage Boolean @default(true)
+
+  displayOrder Int           @default(0)
+  status       ContentStatus @default(DRAFT)
+  version      Int           @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  image Media? @relation("TestimonialImage", fields: [imageMediaId], references: [id], onDelete: Restrict)
+
+  @@index([status, deletedAt, displayOrder])
+  @@index([showOnHomepage, status])
+  @@index([imageMediaId])
+  @@map("testimonials")
+}
+
+// ==========================================
+// GLOBAL COMPANY SETTINGS
+// ==========================================
+
+model CompanySettings {
+  id String @id @default("main") @db.VarChar(50)
+
+  companyName     String @default("Sujal Play Industries") @db.VarChar(200)
+  tagline         String @default("Designed for Better Living")
+  motto           String @default("Play. Learn. Grow.")
+  establishedYear Int    @default(2005)
+
+  proprietorName     String? @db.VarChar(150)
+  companyDescription String?
+  footerDescription  String?
+
+  gstin String? @db.VarChar(15)
+
+  phone          String? @db.VarChar(30)
+  alternatePhone String? @db.VarChar(30)
+  whatsapp       String? @db.VarChar(30)
+
+  email          String? @db.VarChar(255)
+  alternateEmail String? @db.VarChar(255)
+
+  address    String?
+  city       String? @db.VarChar(150)
+  state      String? @db.VarChar(150)
+  postalCode String? @db.VarChar(20)
+  country    String  @default("India") @db.VarChar(100)
+
+  googleMapsUrl      String?
+  directionsUrl      String?
+  googleMapsEmbedUrl String?
+
+  latitude  Decimal? @db.Decimal(9, 6)
+  longitude Decimal? @db.Decimal(9, 6)
+
+  instagramUrl String?
+  facebookUrl  String?
+  linkedinUrl  String?
+  youtubeUrl   String?
+
+  businessHours    Json?
+  enabledLanguages Json?
+
+  logoMediaId       String? @db.Uuid
+  footerLogoMediaId String? @db.Uuid
+  faviconMediaId    String? @db.Uuid
+  indiaMapMediaId   String? @db.Uuid
+
+  showContactBar Boolean @default(true)
+  showWhatsApp   Boolean @default(true)
+  showCatalogue  Boolean @default(true)
+
+  defaultLanguage String @default("en") @db.VarChar(10)
+
+  version Int @default(1)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  logo       Media? @relation("CompanyLogo", fields: [logoMediaId], references: [id], onDelete: Restrict)
+  footerLogo Media? @relation("CompanyFooterLogo", fields: [footerLogoMediaId], references: [id], onDelete: Restrict)
+  favicon    Media? @relation("CompanyFavicon", fields: [faviconMediaId], references: [id], onDelete: Restrict)
+  indiaMap   Media? @relation("CompanyMap", fields: [indiaMapMediaId], references: [id], onDelete: Restrict)
+
+  @@map("company_settings")
+}
+
+// ==========================================
+// COMPANY DOCUMENTS
+// ==========================================
+
+model Document {
+  id String @id @default(uuid()) @db.Uuid
+
+  type DocumentType @unique
+
+  title       String  @db.VarChar(200)
+  description String?
+
+  mediaId String? @db.Uuid
+
+  downloadName   String? @db.VarChar(255)
+  isDownloadable Boolean @default(true)
+
+  status  ContentStatus @default(DRAFT)
+  version Int           @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  media Media? @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+  @@index([mediaId])
+  @@map("documents")
+}
+
+// ==========================================
+// WEBSITE SEO SETTINGS
+// ==========================================
+
+model SeoPage {
+  id String @id @default(uuid()) @db.Uuid
+
+  pageKey  String @unique @db.VarChar(150)
+  pagePath String @unique
+
+  metaTitle       String? @db.VarChar(250)
+  metaDescription String?
+
+  canonicalUrl String?
+
+  ogTitle        String? @db.VarChar(250)
+  ogDescription  String?
+  ogImageMediaId String? @db.Uuid
+
+  allowIndexing  Boolean @default(true)
+  allowFollowing Boolean @default(true)
+
+  version Int @default(1)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ogImage Media? @relation(fields: [ogImageMediaId], references: [id], onDelete: Restrict)
+
+  @@index([ogImageMediaId])
+  @@map("seo_pages")
+}
+
+// ==========================================
+// CUSTOMER ENQUIRY ENUMS
+// ==========================================
+
+enum EnquiryType {
+  GENERAL
+  PRODUCT_QUOTATION
+  MULTIPLE_PRODUCTS
+  NEW_PROJECT
+  CUSTOMIZED_EQUIPMENT
+  INSTALLATION_SUPPORT
+  AFTER_SALES_SUPPORT
+  OTHER
+}
+
+enum EnquirySource {
+  WEBSITE
+  GOOGLE_ADS
+  ORGANIC_SEARCH
+  SOCIAL_MEDIA
+  WHATSAPP
+  PHONE
+  EMAIL
+  REFERRAL
+  EXHIBITION
+  DIRECT
+  OTHER
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  REQUIREMENTS_RECEIVED
+  QUOTATION_SENT
+  UNDER_DISCUSSION
+  CONVERTED
+  ON_HOLD
+  LOST
+  CLOSED
+  SPAM
+}
+
+enum EnquiryPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum FollowUpStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum FollowUpMethod {
+  PHONE
+  WHATSAPP
+  EMAIL
+  MEETING
+  SITE_VISIT
+  OTHER
+}
+
+// ==========================================
+// MAIN CUSTOMER ENQUIRIES
+// ==========================================
+
+model Enquiry {
+  id String @id @default(uuid()) @db.Uuid
+
+  enquiryNumber String @unique @db.VarChar(50)
+
+  // Prevent duplicate website submissions.
+  submissionKey String? @unique @db.Uuid
+
+  // Customer information.
+  customerName String  @db.VarChar(150)
+  organization String? @db.VarChar(200)
+  designation  String? @db.VarChar(150)
+
+  phone          String  @db.VarChar(30)
+  alternatePhone String? @db.VarChar(30)
+  email          String? @db.VarChar(255)
+
+  // Customer and project location.
+  installationLocation String?
+  city                 String? @db.VarChar(150)
+  state                String? @db.VarChar(150)
+  postalCode           String? @db.VarChar(20)
+  country              String  @default("India") @db.VarChar(100)
+
+  // Enquiry information.
+  type   EnquiryType   @default(GENERAL)
+  source EnquirySource @default(WEBSITE)
+
+  projectType  String? @db.VarChar(150)
+  requirements String?
+
+  referenceProjectId   String? @db.Uuid
+  referenceProjectName String? @db.VarChar(200)
+
+  preferredContactMethod FollowUpMethod?
+
+  // Google Ads and marketing attribution.
+  utmSource   String? @db.VarChar(250)
+  utmMedium   String? @db.VarChar(250)
+  utmCampaign String? @db.VarChar(250)
+  utmTerm     String? @db.VarChar(250)
+  utmContent  String? @db.VarChar(250)
+
+  gclid  String? @db.VarChar(512)
+  gbraid String? @db.VarChar(512)
+  wbraid String? @db.VarChar(512)
+
+  landingPage String?
+  referrerUrl String?
+
+  language String @default("en") @db.VarChar(10)
+
+  // Customer contact permission.
+  consentAt      DateTime?
+  consentVersion String?   @db.VarChar(50)
+
+  // Sales management.
+  status   EnquiryStatus   @default(NEW)
+  priority EnquiryPriority @default(NORMAL)
+
+  assignedToId String? @db.Uuid
+  createdById  String? @db.Uuid
+
+  quotationReference String? @db.VarChar(100)
+
+  firstContactedAt DateTime?
+  lastContactedAt  DateTime?
+  quotationSentAt  DateTime?
+  convertedAt      DateTime?
+  closedAt         DateTime?
+
+  closingReason String?
+
+  // Record protection.
+  version   Int       @default(1)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  // Relationships.
+  assignedTo AdminUser? @relation("EnquiryAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  createdBy AdminUser? @relation("EnquiryCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  referenceProject Project? @relation(fields: [referenceProjectId], references: [id], onDelete: SetNull)
+
+  items         EnquiryItem[]
+  notes         EnquiryNote[]
+  statusHistory EnquiryStatusHistory[]
+  followUps     EnquiryFollowUp[]
+
+  @@index([status, deletedAt, createdAt])
+  @@index([assignedToId, status])
+  @@index([priority, status])
+  @@index([source, createdAt])
+  @@index([type, createdAt])
+  @@index([phone])
+  @@index([email])
+  @@index([createdAt])
+  @@index([referenceProjectId])
+  @@map("enquiries")
+}
+
+// ==========================================
+// PRODUCTS INCLUDED IN AN ENQUIRY
+// ==========================================
+
+model EnquiryItem {
+  id String @id @default(uuid()) @db.Uuid
+
+  enquiryId String  @db.Uuid
+  productId String? @db.Uuid
+
+  // Historical product information.
+  productName     String  @db.VarChar(200)
+  productCode     String? @db.VarChar(80)
+  categoryName    String? @db.VarChar(150)
+  subcategoryName String? @db.VarChar(150)
+
+  quantity Int @default(1)
+
+  requirements String?
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  enquiry Enquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([enquiryId, displayOrder])
+  @@index([productId])
+  @@map("enquiry_items")
+}
+
+// ==========================================
+// INTERNAL ENQUIRY NOTES
+// ==========================================
+
+model EnquiryNote {
+  id String @id @default(uuid()) @db.Uuid
+
+  enquiryId String  @db.Uuid
+  authorId  String? @db.Uuid
+
+  content String
+
+  isPinned Boolean @default(false)
+
+  version Int @default(1)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  enquiry Enquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  author AdminUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([enquiryId, deletedAt, createdAt])
+  @@index([authorId])
+  @@map("enquiry_notes")
+}
+
+// ==========================================
+// ENQUIRY STATUS CHANGE HISTORY
+// ==========================================
+
+model EnquiryStatusHistory {
+  id String @id @default(uuid()) @db.Uuid
+
+  enquiryId   String  @db.Uuid
+  changedById String? @db.Uuid
+
+  previousStatus EnquiryStatus?
+  newStatus      EnquiryStatus
+
+  reason String?
+
+  createdAt DateTime @default(now())
+
+  enquiry Enquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  changedBy AdminUser? @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([enquiryId, createdAt])
+  @@index([changedById])
+  @@index([newStatus, createdAt])
+  @@map("enquiry_status_history")
+}
+
+// ==========================================
+// CUSTOMER FOLLOW-UP MANAGEMENT
+// ==========================================
+
+model EnquiryFollowUp {
+  id String @id @default(uuid()) @db.Uuid
+
+  enquiryId String @db.Uuid
+
+  assignedToId String? @db.Uuid
+  createdById  String? @db.Uuid
+
+  title       String  @db.VarChar(200)
+  description String?
+
+  method FollowUpMethod @default(PHONE)
+
+  scheduledAt DateTime
+
+  reminderAt     DateTime?
+  reminderSentAt DateTime?
+
+  status FollowUpStatus @default(PENDING)
+
+  outcome String?
+
+  completedAt DateTime?
+  cancelledAt DateTime?
+
+  version Int @default(1)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  enquiry Enquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  assignedTo AdminUser? @relation("FollowUpAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  createdBy AdminUser? @relation("FollowUpCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([status, scheduledAt])
+  @@index([assignedToId, status, scheduledAt])
+  @@index([enquiryId, scheduledAt])
+  @@index([reminderAt, reminderSentAt])
+  @@map("enquiry_follow_ups")
+}
+
+// ==========================================
+// AUTOMATIC ENQUIRY NUMBERING
+// ==========================================
+
+model EnquirySequence {
+  year Int @id
+
+  lastNumber Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("enquiry_sequences")
+}
+
+// ==========================================
+// LANGUAGE AND TRANSLATION ENUMS
+// ==========================================
+
+enum TranslationLanguage {
+  EN @map("en")
+  HI @map("hi")
+  GU @map("gu")
+}
+
+enum TranslationStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum TranslationTarget {
+  HOMEPAGE_SECTION
+  HOMEPAGE_SECTION_ITEM
+  ABOUT_SECTION
+  ABOUT_SECTION_ITEM
+  COMPANY_SETTINGS
+  INDUSTRY
+  CLIENT
+  TESTIMONIAL
+  GALLERY_ITEM
+  INSTALLATION_LOCATION
+  DOCUMENT
+  SEO_PAGE
+}
+
+// ==========================================
+// AUDIT AND REVISION ENUMS
+// ==========================================
+
+enum AuditAction {
+  LOGIN
+  LOGOUT
+  LOGIN_FAILED
+  CREATE
+  UPDATE
+  DELETE
+  RESTORE
+  PUBLISH
+  UNPUBLISH
+  ARCHIVE
+  UPLOAD
+  REPLACE
+  IMPORT
+  EXPORT
+  STATUS_CHANGE
+  ASSIGN
+  PERMISSION_CHANGE
+}
+
+enum RevisionAction {
+  CREATE
+  UPDATE
+  PUBLISH
+  UNPUBLISH
+  ARCHIVE
+  DELETE
+  RESTORE
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILURE
+}
+
+// ==========================================
+// PRODUCT TRANSLATIONS
+// ==========================================
+
+model ProductTranslation {
+  id String @id @default(uuid()) @db.Uuid
+
+  productId String              @db.Uuid
+  language  TranslationLanguage
+
+  name             String? @db.VarChar(200)
+  shortDescription String?
+  description      String?
+
+  metaTitle       String? @db.VarChar(250)
+  metaDescription String?
+
+  status  TranslationStatus @default(DRAFT)
+  version Int               @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, language])
+  @@index([language, status])
+  @@map("product_translations")
+}
+
+// ==========================================
+// CATEGORY TRANSLATIONS
+// ==========================================
+
+model CategoryTranslation {
+  id String @id @default(uuid()) @db.Uuid
+
+  categoryId String              @db.Uuid
+  language   TranslationLanguage
+
+  name        String? @db.VarChar(150)
+  description String?
+
+  metaTitle       String? @db.VarChar(250)
+  metaDescription String?
+
+  status  TranslationStatus @default(DRAFT)
+  version Int               @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, language])
+  @@index([language, status])
+  @@map("category_translations")
+}
+
+// ==========================================
+// SUBCATEGORY TRANSLATIONS
+// ==========================================
+
+model SubcategoryTranslation {
+  id String @id @default(uuid()) @db.Uuid
+
+  subcategoryId String              @db.Uuid
+  language      TranslationLanguage
+
+  name        String? @db.VarChar(150)
+  description String?
+
+  metaTitle       String? @db.VarChar(250)
+  metaDescription String?
+
+  status  TranslationStatus @default(DRAFT)
+  version Int               @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  subcategory Subcategory @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+
+  @@unique([subcategoryId, language])
+  @@index([language, status])
+  @@map("subcategory_translations")
+}
+
+// ==========================================
+// PROJECT TRANSLATIONS
+// ==========================================
+
+model ProjectTranslation {
+  id String @id @default(uuid()) @db.Uuid
+
+  projectId String              @db.Uuid
+  language  TranslationLanguage
+
+  name             String? @db.VarChar(200)
+  shortDescription String?
+  description      String?
+  scopeOfWork      String?
+
+  metaTitle       String? @db.VarChar(250)
+  metaDescription String?
+
+  status  TranslationStatus @default(DRAFT)
+  version Int               @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, language])
+  @@index([language, status])
+  @@map("project_translations")
+}
+
+// ==========================================
+// PRODUCT SPECIFICATION TRANSLATIONS
+// ==========================================
+
+model SpecificationTranslation {
+  id String @id @default(uuid()) @db.Uuid
+
+  specificationId String              @db.Uuid
+  language        TranslationLanguage
+
+  label String? @db.VarChar(150)
+  value String?
+  unit  String? @db.VarChar(30)
+
+  status  TranslationStatus @default(DRAFT)
+  version Int               @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  specification ProductSpecification @relation(fields: [specificationId], references: [id], onDelete: Cascade)
+
+  @@unique([specificationId, language])
+  @@index([language, status])
+  @@map("specification_translations")
+}
+
+// ==========================================
+// GENERAL WEBSITE CONTENT TRANSLATIONS
+// ==========================================
+
+model ContentTranslation {
+  id String @id @default(uuid()) @db.Uuid
+
+  targetType TranslationTarget
+
+  targetId String @db.VarChar(100)
+
+  language TranslationLanguage
+
+  content Json
+
+  status TranslationStatus @default(DRAFT)
+
+  version Int @default(1)
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([targetType, targetId, language])
+  @@index([targetType, language, status])
+  @@index([targetId])
+  @@map("content_translations")
+}
+
+// ==========================================
+// ADMIN ACTIVITY AND AUDIT LOGS
+// ==========================================
+
+model AuditLog {
+  id String @id @default(uuid()) @db.Uuid
+
+  actorId String? @db.Uuid
+
+  actorName String?    @db.VarChar(150)
+  actorRole AdminRole?
+
+  action AuditAction
+
+  outcome AuditOutcome @default(SUCCESS)
+
+  entityType  String? @db.VarChar(100)
+  entityId    String? @db.VarChar(100)
+  entityLabel String? @db.VarChar(250)
+
+  description String?
+
+  metadata Json?
+
+  requestId String? @db.VarChar(100)
+
+  createdAt DateTime @default(now())
+
+  actor AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@index([outcome, createdAt])
+  @@index([createdAt])
+  @@index([requestId])
+  @@map("audit_logs")
+}
+
+// ==========================================
+// CONTENT REVISION AND RECOVERY HISTORY
+// ==========================================
+
+model ContentRevision {
+  id String @id @default(uuid()) @db.Uuid
+
+  entityType String @db.VarChar(100)
+  entityId   String @db.VarChar(100)
+
+  entityLabel String? @db.VarChar(250)
+
+  revisionNumber Int
+
+  action RevisionAction
+
+  snapshot Json
+
+  schemaVersion Int @default(1)
+
+  changeSummary String?
+
+  createdById   String? @db.Uuid
+  createdByName String? @db.VarChar(150)
+
+  restoredFromId String? @db.Uuid
+
+  createdAt DateTime @default(now())
+
+  createdBy AdminUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  restoredFrom ContentRevision? @relation("RevisionRestore", fields: [restoredFromId], references: [id], onDelete: Restrict)
+
+  restoredRevisions ContentRevision[] @relation("RevisionRestore")
+
+  @@unique([entityType, entityId, revisionNumber])
+  @@index([entityType, entityId, createdAt])
+  @@index([createdById, createdAt])
+  @@index([restoredFromId])
+  @@index([createdAt])
+  @@map("content_revisions")
+}
