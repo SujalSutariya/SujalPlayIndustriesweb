@@ -32,6 +32,8 @@ import Hero from "../components/home/Hero";
 import WhyChoose from "../components/home/WhyChoose";
 import PageTransition from "../components/common/PageTransition";
 
+import WhatsAppButton from "../components/common/WhatsAppButton";
+
 import playground from "../assets/products/multy.png";
 import fitness from "../assets/products/seven.png";
 import climber from "../assets/products/fifth.png";
@@ -95,5 +97,5 @@ function Closing() {
   return <section className="sh-section sh-closing"><div className="sh-wrap sh-closing-grid"><div><p className="sh-kicker">06 / LET'S BUILD TOGETHER</p><h2>Your space.<br/>Our expertise.</h2><p>Tell us what you are planning.</p><div className="sh-actions"><Link className="sh-white-button" to="/contact">Get a free quote <ArrowUpRight size={18}/></Link>{media.catalogue ? <a className="sh-download" href={asset(media.catalogue)} download><Download size={18}/> Download catalogue</a> : <Link className="sh-download" to="/products"><Package size={18}/> Explore catalogue</Link>}</div></div><div className="sh-closing-visual">{media.catalogueCover ? <img src={asset(media.catalogueCover)} alt="Sujal Play catalogue cover" loading="lazy"/> : <><div className="sh-book"><span>SPI</span><strong>Spaces<br/>for play.</strong><img src={playground} alt="" loading="lazy"/><small>SUJAL PLAY INDUSTRIES</small></div></>}</div></div></section>;
 }
 export default function Home() {
-  return <><PageTransition/><div className="spi-home sh-home"><Hero/><Clientele/><About/><Collections/><Industries/><Manufacturing/><WhyChoose /><IndiaPresence/><FeaturedInstallations fallback={<Gallery/>}/><Testimonials/><Closing/></div></>;
+  return <><PageTransition/><div className="spi-home sh-home"><Hero/><Clientele/><About/><Collections/><Industries/><Manufacturing/><WhyChoose /><IndiaPresence/><FeaturedInstallations fallback={<Gallery/>}/><Testimonials/><Closing/><WhatsAppButton /></div></>;
 }

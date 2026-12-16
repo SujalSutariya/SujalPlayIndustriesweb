@@ -1,0 +1,210 @@
+/* =========================================
+   FLOATING WHATSAPP BUTTON
+========================================= */
+
+.spi-whatsapp {
+    position: fixed;
+
+    right: 28px;
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+
+    width: 62px;
+    height: 62px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 1000;
+    text-decoration: none;
+    isolation: isolate;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Main button */
+
+.spi-whatsapp-circle {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+    background: #25D366;
+    color: #ffffff;
+
+    box-shadow:
+        0 6px 22px rgba(0, 0, 0, 0.18),
+        0 4px 12px rgba(37, 211, 102, 0.22);
+
+    transition:
+        transform 0.3s ease,
+        background 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.spi-whatsapp-circle svg {
+    width: 35px;
+    height: 35px;
+}
+
+/* Pulse animation */
+
+.spi-whatsapp-pulse {
+    position: absolute;
+    inset: 0;
+
+    border-radius: 50%;
+    background: #25D366;
+
+    z-index: -1;
+    pointer-events: none;
+
+    animation: spi-whatsapp-pulse 3s ease-out infinite;
+}
+
+@keyframes spi-whatsapp-pulse {
+
+    0% {
+        transform: scale(1);
+        opacity: 0.35;
+    }
+
+    65%, 100% {
+        transform: scale(1.45);
+        opacity: 0;
+    }
+}
+
+/* Tooltip */
+
+.spi-whatsapp-tooltip {
+    position: absolute;
+    right: calc(100% + 14px);
+    top: 50%;
+
+    transform: translate(8px, -50%);
+
+    background: #232323;
+    color: #ffffff;
+
+    padding: 11px 18px;
+    border-radius: 8px;
+
+    font-family: "Manrope", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        visibility 0.25s;
+
+    pointer-events: none;
+}
+
+.spi-whatsapp-tooltip::after {
+    content: "";
+
+    position: absolute;
+    top: 50%;
+    right: -5px;
+
+    width: 10px;
+    height: 10px;
+
+    background: #232323;
+
+    transform: translateY(-50%) rotate(45deg);
+}
+
+/* Hover interaction */
+
+@media (hover: hover) {
+
+    .spi-whatsapp:hover .spi-whatsapp-circle {
+        background: #20bd5b;
+        transform: scale(1.08);
+    }
+
+    .spi-whatsapp:hover .spi-whatsapp-tooltip {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(0, -50%);
+    }
+
+    .spi-whatsapp:hover .spi-whatsapp-pulse {
+        animation-play-state: paused;
+    }
+}
+
+/* Keyboard accessibility */
+
+.spi-whatsapp:focus-visible {
+    outline: 3px solid #232323;
+    outline-offset: 5px;
+    border-radius: 50%;
+}
+
+.spi-whatsapp:focus-visible .spi-whatsapp-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+}
+
+/* Tablet */
+
+@media (max-width: 1023px) {
+
+    .spi-whatsapp {
+        width: 58px;
+        height: 58px;
+        right: 22px;
+        bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 639px) {
+
+    .spi-whatsapp {
+        width: 52px;
+        height: 52px;
+
+        right: 16px;
+        bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .spi-whatsapp-circle svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .spi-whatsapp-tooltip {
+        display: none;
+    }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .spi-whatsapp-pulse {
+        animation: none;
+        opacity: 0;
+    }
+
+    .spi-whatsapp-circle,
+    .spi-whatsapp-tooltip {
+        transition: none;
+    }
+}
