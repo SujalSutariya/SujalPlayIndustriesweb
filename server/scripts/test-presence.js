@@ -1,47 +1,19 @@
 
 import assert from "node:assert/strict";
 
-import { randomUUID } from "node:crypto";
-
 import {
 
-    prisma,
+    calculatePresenceStatistics
 
-    connectDatabase,
-
-    disconnectDatabase
-
-} from "../src/config/database.js";
-
-import {
-
-    verifySeedEnvironment
-
-} from "../prisma/seed/seed.guard.js";
-
-import {
-
-    getPublicProjects,
-
-    getPublicProjectDetails,
-
-    getRelatedProjects
-
-} from "../src/services/public/project.service.js";
-
-
-const testId =
-    `spi-project-test-${randomUUID()}`;
-
-
-const rollbackSignal =
-    new Error("INTENTIONAL_PROJECT_TEST_ROLLBACK");
+} from "../src/services/public/presence.service.js";
 
 
 let passed = 0;
 
 
-function pass(message) {
+function test(message, operation) {
+
+    operation();
 
     passed++;
 
@@ -50,576 +22,182 @@ function pass(message) {
 }
 
 
-async function expectNotFound(operation) {
+function location(city, state, extra = {}) {
 
-    await assert.rejects(
+    return {
 
-        operation,
+        type: "installation",
 
-        error =>
+        city,
 
-            error.statusCode === 404 &&
+        state,
 
-            error.code === "NOT_FOUND"
+        hasMapPosition: true,
 
-    );
+        ...extra
+
+    };
 
 }
 
 
 // ==========================================
-// PROJECT TEST TRANSACTION
+// STATISTICS TESTS
 // ==========================================
 
-async function runProjectTests() {
+test("Empty installation records", () => {
 
-    try {
+    const result =
+        calculatePresenceStatistics([]);
 
-        await prisma.$transaction(
 
-            async tx => {
+    assert.deepEqual(result, {
 
-                async function createProject(
+        states: 0,
 
-                    suffix,
+        cities: 0,
 
-                    status,
+        installations: 0,
 
-                    extra = {}
+        mappedLocations: 0
 
-                ) {
+    });
 
-                    return tx.project.create({
+});
 
-                        data: {
 
-                            name:
+test("Headquarters excluded from counts", () => {
 
-                                `${testId} ${suffix}`,
+    const result =
+        calculatePresenceStatistics([
 
-                            slug:
+            location("Bharuch", "Gujarat", {
 
-                                `${testId}-${suffix}`,
+                type: "headquarters"
 
-                            sector: "EDUCATION",
+            })
 
-                            city: "Bharuch",
+        ]);
 
-                            state: "Gujarat",
 
-                            country: "India",
+    assert.equal(result.installations, 0);
 
-                            shortDescription:
+    assert.equal(result.states, 0);
 
-                                "Temporary project test.",
+});
 
-                            description:
 
-                                "Not a real business installation.",
+test("Duplicate cities counted once", () => {
 
-                            status,
+    const result =
+        calculatePresenceStatistics([
 
-                            ...extra
+            location("Bharuch", "Gujarat"),
 
-                        }
+            location("Bharuch", "Gujarat"),
 
-                    });
+            location("Surat", "Gujarat")
 
-                }
+        ]);
 
 
-                const main = await createProject(
+    assert.equal(result.states, 1);
 
-                    "main",
+    assert.equal(result.cities, 2);
 
-                    "PUBLISHED",
+    assert.equal(result.installations, 3);
 
-                    {
+});
 
-                        isFeatured: true
 
-                    }
+test("Multiple states counted correctly", () => {
 
-                );
+    const result =
+        calculatePresenceStatistics([
 
+            location("Bharuch", "Gujarat"),
 
-                const related = await createProject(
+            location("Mumbai", "Maharashtra"),
 
-                    "related",
+            location("Jaipur", "Rajasthan")
 
-                    "PUBLISHED"
+        ]);
 
-                );
 
+    assert.equal(result.states, 3);
 
-                const draft = await createProject(
+    assert.equal(result.cities, 3);
 
-                    "draft",
+    assert.equal(result.installations, 3);
 
-                    "DRAFT"
+});
 
-                );
 
+test("Case and whitespace normalization", () => {
 
-                const deleted = await createProject(
+    const result =
+        calculatePresenceStatistics([
 
-                    "deleted",
+            location("Bharuch", "Gujarat"),
 
-                    "PUBLISHED",
+            location(" BHARUCH ", " GUJARAT ")
 
-                    {
+        ]);
 
-                        deletedAt: new Date()
 
-                    }
+    assert.equal(result.states, 1);
 
-                );
+    assert.equal(result.cities, 1);
 
+    assert.equal(result.installations, 2);
 
-                // TEST 1: Published details.
+});
 
-                const details =
-                    await getPublicProjectDetails(
 
-                        main.slug,
+test("Same city name in different states", () => {
 
-                        "en",
+    const result =
+        calculatePresenceStatistics([
 
-                        tx
+            location("Example City", "State A"),
 
-                    );
+            location("Example City", "State B")
 
+        ]);
 
-                assert.equal(details.id, main.id);
 
-                pass("Published project details retrieved");
+    assert.equal(result.states, 2);
 
+    assert.equal(result.cities, 2);
 
-                // TEST 2: Location.
+});
 
-                assert.equal(
 
-                    details.city,
+test("Locations without valid map positions", () => {
 
-                    "Bharuch"
+    const result =
+        calculatePresenceStatistics([
 
-                );
+            location("Bharuch", "Gujarat"),
 
+            location("Surat", "Gujarat", {
 
-                assert.equal(
+                hasMapPosition: false
 
-                    details.state,
+            })
 
-                    "Gujarat"
+        ]);
 
-                );
 
-                pass("Project location formatting");
+    assert.equal(result.installations, 2);
 
+    assert.equal(result.mappedLocations, 1);
 
-                // TEST 3: Missing media.
+});
 
-                assert.equal(details.cover, null);
 
-                assert.deepEqual(details.images, []);
+console.log(
 
-                pass("Missing project photographs handled");
+    `\nSUCCESS: ${passed} presence statistics tests passed.`
 
-
-                // TEST 4: Missing installed equipment.
-
-                assert.deepEqual(details.equipment, []);
-
-                pass("Empty equipment relationships handled");
-
-
-                // TEST 5: Language fallback.
-
-                const hindi =
-                    await getPublicProjectDetails(
-
-                        main.slug,
-
-                        "hi",
-
-                        tx
-
-                    );
-
-
-                assert.equal(hindi.name, main.name);
-
-                pass("Project translation fallback");
-
-
-                // TEST 6: Search and publication.
-
-                const list =
-                    await getPublicProjects({
-
-                        page: 1,
-
-                        limit: 20,
-
-                        sort: "display-order",
-
-                        language: "en",
-
-                        search: testId
-
-                    }, tx);
-
-
-                assert.equal(list.meta.total, 2);
-
-                assert.equal(list.data.length, 2);
-
-                pass("Project search and publication filtering");
-
-
-                // TEST 7: Featured filter.
-
-                const featured =
-                    await getPublicProjects({
-
-                        page: 1,
-
-                        limit: 20,
-
-                        sort: "display-order",
-
-                        language: "en",
-
-                        search: testId,
-
-                        featured: true
-
-                    }, tx);
-
-
-                assert.equal(featured.meta.total, 1);
-
-                assert.equal(
-
-                    featured.data[0].id,
-
-                    main.id
-
-                );
-
-                pass("Featured project filtering");
-
-
-                // TEST 8: Sector and location.
-
-                const filtered =
-                    await getPublicProjects({
-
-                        page: 1,
-
-                        limit: 20,
-
-                        sort: "display-order",
-
-                        language: "en",
-
-                        search: testId,
-
-                        sector: "EDUCATION",
-
-                        state: "Gujarat",
-
-                        city: "Bharuch"
-
-                    }, tx);
-
-
-                assert.equal(filtered.meta.total, 2);
-
-                pass("Sector and location filters");
-
-
-                // TEST 9: Pagination.
-
-                const paginated =
-                    await getPublicProjects({
-
-                        page: 1,
-
-                        limit: 1,
-
-                        sort: "display-order",
-
-                        language: "en",
-
-                        search: testId
-
-                    }, tx);
-
-
-                assert.equal(
-
-                    paginated.data.length,
-
-                    1
-
-                );
-
-
-                assert.equal(
-
-                    paginated.meta.totalPages,
-
-                    2
-
-                );
-
-                pass("Project pagination");
-
-
-                // TEST 10: Draft protection.
-
-                await expectNotFound(() =>
-
-                    getPublicProjectDetails(
-
-                        draft.slug,
-
-                        "en",
-
-                        tx
-
-                    )
-
-                );
-
-                pass("Draft project hidden");
-
-
-                // TEST 11: Soft-delete protection.
-
-                await expectNotFound(() =>
-
-                    getPublicProjectDetails(
-
-                        deleted.slug,
-
-                        "en",
-
-                        tx
-
-                    )
-
-                );
-
-                pass("Soft-deleted project hidden");
-
-
-                // TEST 12: Related projects.
-
-                const recommendations =
-                    await getRelatedProjects(
-
-                        main.slug,
-
-                        {
-
-                            limit: 20,
-
-                            language: "en"
-
-                        },
-
-                        tx
-
-                    );
-
-
-                const ids =
-                    recommendations.map(
-                        project => project.id
-                    );
-
-
-                assert.ok(!ids.includes(main.id));
-
-                assert.ok(!ids.includes(draft.id));
-
-                assert.ok(!ids.includes(deleted.id));
-
-                assert.equal(
-
-                    new Set(ids).size,
-
-                    ids.length
-
-                );
-
-
-                // If other real published projects
-                // exist, they may also be returned.
-
-                const temporaryRecommendations =
-                    ids.filter(id =>
-
-                        [
-
-                            main.id,
-
-                            related.id,
-
-                            draft.id,
-
-                            deleted.id
-
-                        ].includes(id)
-
-                    );
-
-
-                if (temporaryRecommendations.length) {
-
-                    assert.deepEqual(
-
-                        temporaryRecommendations,
-
-                        [related.id]
-
-                    );
-
-                }
-
-                pass("Related project publication protection");
-
-
-                throw rollbackSignal;
-
-            },
-
-            {
-
-                maxWait: 20000,
-
-                timeout: 120000
-
-            }
-
-        );
-
-
-        throw new Error(
-
-            "Expected rollback did not occur."
-
-        );
-
-    } catch (error) {
-
-        if (error !== rollbackSignal) {
-
-            throw error;
-
-        }
-
-    }
-
-
-    // TEST 13: Confirm rollback.
-
-    const remaining =
-        await prisma.project.count({
-
-            where: {
-
-                slug: {
-
-                    startsWith: testId
-
-                }
-
-            }
-
-        });
-
-
-    assert.equal(remaining, 0);
-
-    pass("All temporary projects rolled back");
-
-}
-
-
-// ==========================================
-// MAIN EXECUTION
-// ==========================================
-
-async function main() {
-
-    console.log(
-
-        "\nSPI PROJECT INTEGRATION TESTS\n"
-
-    );
-
-
-    try {
-
-        verifySeedEnvironment();
-
-        await connectDatabase();
-
-        await runProjectTests();
-
-
-        console.log(
-
-            `\nSUCCESS: ${passed} project tests passed.`
-
-        );
-
-
-        console.log(
-
-            "No temporary projects were retained."
-
-        );
-
-    } catch (error) {
-
-        console.error(
-
-            "\nPROJECT TEST FAILED"
-
-        );
-
-
-        console.error(
-
-            "Error code:",
-
-            error.code || "N/A"
-
-        );
-
-
-        console.error(
-
-            "Error message:",
-
-            error.message
-
-        );
-
-
-        process.exitCode = 1;
-
-    } finally {
-
-        await disconnectDatabase();
-
-    }
-
-}
-
-
-main();
+);

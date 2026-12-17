@@ -550,77 +550,49 @@ Returns categories with eligible gallery records.
 - Admin gallery management
 - Dynamic React integration
 
-## Public Installation Project APIs
+## India Presence APIs
 
-GET /api/v1/public/projects
+GET /api/v1/public/india-presence
 
-Returns published and non-deleted projects.
+Returns headquarters, installation map markers
+and calculated installation statistics.
 
-GET /api/v1/public/projects/featured
+GET /api/v1/public/india-presence/locations
 
-Returns published featured installations.
+Returns published installation markers with
+valid SVG map positions.
 
-GET /api/v1/public/projects/sectors
+GET /api/v1/public/india-presence/statistics
 
-Returns supported sectors and published project counts.
-
-GET /api/v1/public/projects/:slug
-
-Returns complete public project details.
-
-GET /api/v1/public/projects/:slug/related
-
-Returns related published projects.
-
-### Project list query parameters
-
-- page: Default 1
-- limit: Default 12, maximum 100
-- search: Project name, client, location or description
-- sector: Supported project sector enum
-- state: Case-insensitive state filter
-- city: Case-insensitive city filter
-- featured: true or false
-- language: en, hi, gu
-
-### Sorting
-
-- display-order
-- newest
-- oldest
-- name-asc
-- name-desc
-
-### Project details
-
-Returns public project information, photographs,
-scope of work, associated published equipment,
-completion date, location and SEO metadata.
-
-### Privacy
-
-Internal project notes, exact customer addresses
-and installed equipment quantities are not exposed.
+Returns unique state counts, unique city counts,
+installation counts and mapped location counts.
 
 ### Publication rules
 
-- Only published projects are returned.
-- Soft-deleted projects are excluded.
-- Private and deleted media is excluded.
-- Associated equipment must be publicly available.
-- Related projects prioritize the same sector.
+- Only published, non-deleted locations are eligible.
+- Linked projects must be published and non-deleted.
+- Linked projects must have showOnMap enabled.
+- Headquarters is excluded from installation counts.
+- Invalid map coordinates exclude the marker.
+- Multiple installations in one city count as one city.
 
-### Integration testing
+### Coordinates
 
-npm run test:projects
+mapX and mapY are percentage-based SVG positions.
 
-Temporary test records are created inside a
-development-only transaction and rolled back.
+latitude and longitude represent geographic coordinates.
+
+### Testing
+
+npm run test:presence
+
+Tests statistics calculations without inserting
+temporary installation records.
 
 ### Pending integration
 
-- Gallery synchronization
-- India Presence map locations
-- Cloud media uploads
-- Protected project administration
-- Dynamic frontend integration
+- Admin map position editor
+- Actual installation records
+- Location translations
+- Dynamic React map integration
+- Database publication integration tests

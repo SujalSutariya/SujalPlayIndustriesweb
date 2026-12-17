@@ -20,7 +20,8 @@
     "db:status": "prisma migrate status",
     "db:check": "npm run db:validate && npm run db:status && npm run db:test && npm run db:verify",
     "test:catalogue": "node scripts/test-catalogue.js",
-    "test:projects": "node scripts/test-projects.js"
+    "test:projects": "node scripts/test-projects.js",
+    "test:presence": "node scripts/test-presence.js"
   },
   "keywords": [],
   "author": "",
