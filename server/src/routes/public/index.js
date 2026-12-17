@@ -36,6 +36,8 @@ import {
     testimonialRouter
 } from "./engagement.routes.js";
 
+import projectRoutes from "./project.routes.js";
+
 
 // ==========================================
 // PUBLIC MODULE ROUTES
@@ -128,7 +130,8 @@ router.use("/industries", industryRouter);
 
 router.use("/testimonials", testimonialRouter);
 
-// router.use("/projects", projectRoutes);
+router.use("/projects", projectRoutes);
+
 
 // router.use("/gallery", galleryRoutes);
 
