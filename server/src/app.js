@@ -7,7 +7,15 @@ import helmet from "helmet";
 
 import { env } from "./config/env.js";
 
+import { API_CONFIG } from "./constants/api.constants.js";
+
 import healthRoutes from "./routes/health.routes.js";
+
+import apiRoutes from "./routes/index.js";
+
+import { requestId } from "./middleware/requestId.js";
+
+import { requestLogger } from "./middleware/requestLogger.js";
 
 import {
 
@@ -17,22 +25,38 @@ import {
 
 } from "./middleware/errorHandler.js";
 
+import { ApiError } from "./utils/ApiError.js";
+
 
 const app = express();
 
 
-/* =========================================
-   SECURITY
-========================================= */
+// ==========================================
+// BASIC APPLICATION SECURITY
+// ==========================================
 
 app.disable("x-powered-by");
+
+
+// ==========================================
+// REQUEST IDENTIFICATION AND LOGGING
+// ==========================================
+
+app.use(requestId);
+
+app.use(requestLogger);
+
+
+// ==========================================
+// SECURITY HEADERS
+// ==========================================
 
 app.use(helmet());
 
 
-/* =========================================
-   ALLOWED FRONTEND ORIGINS
-========================================= */
+// ==========================================
+// CORS CONFIGURATION
+// ==========================================
 
 const allowedOrigins = new Set([
 
@@ -53,46 +77,63 @@ app.use(cors({
 
         }
 
-        const error = new Error(
-            "Origin is not allowed."
+
+        return callback(
+
+            ApiError.forbidden(
+                "This website origin is not permitted."
+            )
+
         );
 
-        error.statusCode = 403;
-
-        return callback(error);
-
     },
+
 
     methods: [
 
         "GET",
+
         "POST",
-        "PATCH",
+
         "PUT",
+
+        "PATCH",
+
         "DELETE",
+
         "OPTIONS"
 
     ],
 
+
     allowedHeaders: [
 
         "Content-Type",
+
         "Authorization"
+
+    ],
+
+
+    exposedHeaders: [
+
+        "X-Request-ID"
 
     ]
 
 }));
 
 
-/* =========================================
-   REQUEST PROCESSING
-========================================= */
+// ==========================================
+// REQUEST BODY PROCESSING
+// ==========================================
 
 app.use(express.json({
 
     limit: "1mb"
 
 }));
+
 
 app.use(express.urlencoded({
 
@@ -103,9 +144,9 @@ app.use(express.urlencoded({
 }));
 
 
-/* =========================================
-   API ROOT
-========================================= */
+// ==========================================
+// EXISTING SERVER ROOT
+// ==========================================
 
 app.get("/", (req, res) => {
 
@@ -124,28 +165,35 @@ app.get("/", (req, res) => {
 });
 
 
-/* =========================================
-   API ROUTES
-========================================= */
+// ==========================================
+// EXISTING HEALTH CHECKS
+// ==========================================
 
 app.use(
+
     "/api/health",
+
     healthRoutes
+
 );
 
 
-/* FUTURE ROUTES
+// ==========================================
+// VERSIONED APPLICATION APIs
+// ==========================================
 
-app.use("/api/public", publicRoutes);
+app.use(
 
-app.use("/api/admin", adminRoutes);
+    `/api/${API_CONFIG.VERSION}`,
 
-*/
+    apiRoutes
+
+);
 
 
-/* =========================================
-   ERROR HANDLING
-========================================= */
+// ==========================================
+// ERROR HANDLING
+// ==========================================
 
 app.use(notFoundHandler);
 

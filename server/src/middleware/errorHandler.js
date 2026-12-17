@@ -1,16 +1,31 @@
 
-export function notFoundHandler(req, res) {
+import { ApiError } from "../utils/ApiError.js";
 
-    return res.status(404).json({
+import {
+    ERROR_CODES
+} from "../constants/api.constants.js";
 
-        success: false,
 
-        message: "The requested resource was not found."
+// ==========================================
+// NOT FOUND HANDLER
+// ==========================================
 
-    });
+export function notFoundHandler(req, res, next) {
+
+    next(
+
+        ApiError.notFound(
+            "The requested API endpoint was not found."
+        )
+
+    );
 
 }
 
+
+// ==========================================
+// CENTRALIZED ERROR HANDLER
+// ==========================================
 
 export function errorHandler(
     error,
@@ -26,23 +41,199 @@ export function errorHandler(
     }
 
 
-    const requestedStatus = Number(
-        error.statusCode ||
-        error.status ||
-        500
-    );
+    let statusCode = 500;
 
-    const statusCode =
-        Number.isInteger(requestedStatus) &&
-        requestedStatus >= 400 &&
-        requestedStatus <= 599
+    let code = ERROR_CODES.INTERNAL_ERROR;
 
-            ? requestedStatus
+    let message =
+        "Something went wrong. Please try again.";
 
-            : 500;
+    let details = null;
 
 
-    console.error("API error:", {
+    // --------------------------------------
+    // Application errors
+    // --------------------------------------
+
+    if (error instanceof ApiError) {
+
+        statusCode = error.statusCode;
+
+        code = error.code;
+
+        message = error.message;
+
+        details = error.details;
+
+    }
+
+
+    // --------------------------------------
+    // Prisma errors
+    // --------------------------------------
+
+    else if (error.code === "P2002") {
+
+        statusCode = 409;
+
+        code = ERROR_CODES.DUPLICATE_RECORD;
+
+        message =
+            "A record with the same information already exists.";
+
+    }
+
+    else if (error.code === "P2003") {
+
+        statusCode = 409;
+
+        code = ERROR_CODES.INVALID_RELATIONSHIP;
+
+        message =
+            "The operation conflicts with related records.";
+
+    }
+
+    else if (error.code === "P2025") {
+
+        statusCode = 404;
+
+        code = ERROR_CODES.NOT_FOUND;
+
+        message =
+            "The requested record was not found.";
+
+    }
+
+    else if ([
+
+        "P1001",
+
+        "P1002",
+
+        "P1017",
+
+        "P2024",
+
+        "P2037"
+
+    ].includes(error.code)) {
+
+        statusCode = 503;
+
+        code = ERROR_CODES.DATABASE_UNAVAILABLE;
+
+        message =
+            "The database is temporarily unavailable.";
+
+    }
+
+
+    // --------------------------------------
+    // Database driver connection errors
+    // --------------------------------------
+
+    else if ([
+
+        "ECONNREFUSED",
+
+        "ECONNRESET",
+
+        "ETIMEDOUT",
+
+        "ENOTFOUND",
+
+        "57P01"
+
+    ].includes(error.code) ||
+
+        error.message === "Query read timeout"
+
+    ) {
+
+        statusCode = 503;
+
+        code = ERROR_CODES.DATABASE_UNAVAILABLE;
+
+        message =
+            "The database is temporarily unavailable.";
+
+    }
+
+
+    // --------------------------------------
+    // Request parsing errors
+    // --------------------------------------
+
+    else if (error.type === "entity.parse.failed") {
+
+        statusCode = 400;
+
+        code = ERROR_CODES.BAD_REQUEST;
+
+        message = "Invalid JSON request.";
+
+    }
+
+    else if (error.type === "entity.too.large") {
+
+        statusCode = 413;
+
+        code = ERROR_CODES.PAYLOAD_TOO_LARGE;
+
+        message = "The request is too large.";
+
+    }
+
+
+    // --------------------------------------
+    // Other recognized HTTP errors
+    // --------------------------------------
+
+    else if (error.statusCode === 403 ||
+             error.status === 403) {
+
+        statusCode = 403;
+
+        code = ERROR_CODES.FORBIDDEN;
+
+        message = "Access is not permitted.";
+
+    }
+
+
+    // --------------------------------------
+    // Protect internal error information
+    // --------------------------------------
+
+    if (
+        !Number.isInteger(statusCode) ||
+        statusCode < 400 ||
+        statusCode > 599
+    ) {
+
+        statusCode = 500;
+
+        code = ERROR_CODES.INTERNAL_ERROR;
+
+        message =
+            "Something went wrong. Please try again.";
+
+        details = null;
+
+    }
+
+
+    if (statusCode >= 500) {
+
+        details = null;
+
+    }
+
+
+    console.error("[API ERROR HANDLER]", {
+
+        requestId: req.requestId,
 
         method: req.method,
 
@@ -50,54 +241,35 @@ export function errorHandler(
 
         statusCode,
 
-        errorType: error.name,
+        code,
 
-        errorCode: error.code
+        errorName: error.name,
+
+        internalCode: error.code || null
 
     });
 
 
-    let message =
-        "Something went wrong. Please try again.";
-
-
-    if (statusCode === 400) {
-
-        message = "Invalid request data.";
-
-    }
-
-    if (statusCode === 401) {
-
-        message = "Please sign in to continue.";
-
-    }
-
-    if (statusCode === 403) {
-
-        message = "You do not have permission.";
-
-    }
-
-    if (statusCode === 413) {
-
-        message = "The request is too large.";
-
-    }
-
-    if (statusCode === 503) {
-
-        message = "The service is temporarily unavailable.";
-
-    }
-
-
-    return res.status(statusCode).json({
+    const response = {
 
         success: false,
 
-        message
+        message,
 
-    });
+        code,
+
+        requestId: req.requestId
+
+    };
+
+
+    if (details !== null) {
+
+        response.details = details;
+
+    }
+
+
+    return res.status(statusCode).json(response);
 
 }

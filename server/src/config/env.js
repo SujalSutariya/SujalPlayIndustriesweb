@@ -37,8 +37,7 @@ const environmentSchema = z.object({
 
     DATABASE_URL: postgresURL,
 
-    DIRECT_URL: postgresURL
-
+    DIRECT_URL: postgresURL.optional()
 });
 
 
