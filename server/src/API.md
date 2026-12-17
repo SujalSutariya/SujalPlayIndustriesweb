@@ -318,3 +318,57 @@ inside a transaction and rolls them back.
 
 Specification translations and actual storage
 integration remain pending.
+
+## Homepage and About Us Content APIs
+
+GET /api/v1/public/homepage
+
+Returns published and visible homepage sections
+and their visible content items.
+
+GET /api/v1/public/homepage/:sectionKey
+
+Returns an individual homepage section.
+
+GET /api/v1/public/about
+
+Returns published and visible About Us sections
+and their visible content items.
+
+GET /api/v1/public/about/:sectionKey
+
+Returns an individual About Us section.
+
+### Query parameters
+
+language: en, hi, gu.
+Default: en.
+
+Section text currently uses English base content.
+Referenced categories support existing translations.
+
+### Content rules
+
+- Only published sections are returned.
+- Hidden sections are excluded.
+- Hidden content items are excluded.
+- Sections and items follow displayOrder.
+- Archived or unavailable referenced categories
+  are excluded.
+- Missing media currently returns null.
+- Unknown public query parameters are ignored.
+
+### Errors
+
+404: Requested section is unavailable.
+422: Invalid section key or language.
+503: Database temporarily unavailable.
+
+### Pending integration
+
+- Section media relationships
+- Content translations
+- Automatic category collection mode
+- Admin content editing
+- Revision history management
+- Dynamic React rendering

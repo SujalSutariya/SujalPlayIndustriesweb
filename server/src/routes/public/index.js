@@ -25,6 +25,11 @@ import {
 
 import productRoutes from "./product.routes.js";
 
+import {
+    homepageRouter,
+    aboutRouter
+} from "./content.routes.js";
+
 
 // ==========================================
 // PUBLIC MODULE ROUTES
@@ -107,9 +112,9 @@ router.use("/categories", categoryRoutes);
 
 router.use("/products", productRoutes);
 
-// router.use("/homepage", homepageRoutes);
+router.use("/homepage", homepageRouter);
 
-// router.use("/about", aboutRoutes);
+router.use("/about", aboutRouter);
 
 // router.use("/projects", projectRoutes);
 
