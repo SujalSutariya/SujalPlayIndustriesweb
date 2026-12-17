@@ -192,3 +192,69 @@ Cloud media integration remains pending.
 404: Requested category or subcategory unavailable.
 422: Invalid slug or language.
 503: Database temporarily unavailable.
+
+## Public Product Listing APIs
+
+GET /api/v1/public/products
+
+Returns published and non-deleted products.
+
+GET /api/v1/public/products/featured
+
+Returns selected featured products.
+
+### Product query parameters
+
+page: Positive integer, default 1.
+
+limit: 1 to 100, default 20.
+
+search: Product name, code or description.
+
+category: Category slug.
+
+subcategory: Subcategory slug.
+
+featured: true or false.
+
+language: en, hi, gu.
+
+sort:
+
+- display-order
+- name-asc
+- name-desc
+- newest
+- oldest
+
+### Featured product parameters
+
+limit: 1 to 30, default 8.
+
+language: en, hi, gu.
+
+### Publication protection
+
+Products must be published and not deleted.
+
+Parent categories must be published
+and not deleted.
+
+Associated subcategories must also
+be published and not deleted.
+
+Archived categories automatically hide
+their associated products from public APIs.
+
+### Media
+
+Product listing images currently return null.
+
+Product media integration is pending.
+
+### Empty results
+
+No matching products returns HTTP 200
+with an empty data array.
+
+Invalid query parameters return HTTP 422.
