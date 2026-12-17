@@ -596,3 +596,43 @@ temporary installation records.
 - Location translations
 - Dynamic React map integration
 - Database publication integration tests
+
+## Customer Enquiry System
+
+Planned endpoint:
+
+POST /api/v1/public/enquiries
+
+### Supported enquiry types
+
+- general
+- single-product
+- multi-product
+
+### Submission validation
+
+- Customer name, phone and city are required.
+- Email and organization are optional.
+- Customer consent is required.
+- General enquiries require requirements text.
+- Product enquiries require valid product IDs.
+- Product quantities must be integers from 1 to 999.
+- Maximum 50 distinct products per submission.
+- Duplicate product IDs are rejected.
+- Unexpected request fields are rejected.
+- Each submission requires a UUID submissionId.
+
+### Validation testing
+
+npm run test:enquiry-validation
+
+### Implementation status
+
+Request validation implemented.
+
+Database persistence, reference generation,
+product availability verification, idempotency,
+spam protection and protected administrative
+access remain pending.
+
+The public POST endpoint is not yet registered.
