@@ -13,7 +13,8 @@
     "db:studio": "prisma studio",
     "db:test": "node scripts/test-database.js",
     "db:seed:catalogue": "node prisma/seed/catalogue.seed.js",
-    "db:seed:company": "node prisma/seed/company.seed.js"
+    "db:seed:company": "node prisma/seed/company.seed.js",
+    "db:seed:content": "node prisma/seed/content.seed.js"
   },
   "keywords": [],
   "author": "",
