@@ -149,3 +149,46 @@ Media size is serialized as a string.
 
 Cloud storage configuration is completed
 during Stage 18.
+
+## Public Catalogue APIs
+
+GET /api/v1/public/categories
+Returns all published, non-deleted categories.
+
+GET /api/v1/public/categories/:slug
+Returns an individual category.
+
+GET /api/v1/public/categories/:slug/subcategories
+Returns published subcategories under a category.
+
+GET /api/v1/public/categories/:slug/subcategories/:subcategorySlug
+Returns one published subcategory.
+
+### Query parameters
+
+language: en, hi, gu
+Default: en
+
+Missing or unpublished translations fall back
+to the original English content.
+
+### Publication rules
+
+- Draft categories are not publicly available.
+- Archived categories are not publicly available.
+- Soft-deleted categories are not publicly available.
+- Subcategories require a published parent category.
+- Categories without subcategories return an empty
+  subcategory list.
+- Unknown public query parameters are ignored.
+
+### Media
+
+Category images currently return null.
+Cloud media integration remains pending.
+
+### Errors
+
+404: Requested category or subcategory unavailable.
+422: Invalid slug or language.
+503: Database temporarily unavailable.
