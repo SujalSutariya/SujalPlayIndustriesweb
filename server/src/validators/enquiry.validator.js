@@ -187,8 +187,11 @@ export const createEnquirySchema = z.object({
     }),
 
     submissionId: z.string()
+        .uuid("Invalid submission identification."),
 
-        .uuid("Invalid submission identification.")
+    website: z.string()
+        .max(300)
+        .default("")
 
 }).strict()
 

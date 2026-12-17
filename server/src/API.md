@@ -689,3 +689,47 @@ npm run test:enquiries
 - Customer notifications
 - Protected admin enquiry management
 - Public frontend integration
+
+## Enquiry Security
+
+POST /api/v1/public/enquiries
+
+Currently restricted to development.
+
+### Security controls
+
+- Maximum 10 submission attempts per IP
+  within a 15-minute window.
+- JSON request content type required.
+- Parsed enquiry payload limited to 32 KB.
+- Strict request body validation.
+- Customer consent required.
+- Honeypot spam protection.
+- Database-level submission key uniqueness.
+- Atomic enquiry and enquiry item persistence.
+- Customer response caching disabled.
+
+### Additional response codes
+
+400: Enquiry rejected.
+409: Duplicate submission.
+413: Payload too large.
+415: Unsupported media type.
+422: Validation error.
+429: Rate limit exceeded.
+
+### Testing
+
+npm run test:enquiry-validation
+npm run test:enquiries
+npm run test:enquiry-security
+npm run test:enquiry-concurrency
+
+### Production requirements
+
+- Verify reverse proxy configuration.
+- Configure parser-level payload restrictions.
+- Implement appropriate bot protection.
+- Use shared rate-limit storage if required.
+- Review logging and customer privacy.
+- Complete production security verification.

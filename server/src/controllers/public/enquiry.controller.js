@@ -14,9 +14,6 @@ export async function submitEnquiry(req, res) {
 
     const data = req.validated.body;
 
-
-    // Customer information must not be cached.
-
     res.set("Cache-Control", "no-store");
 
 
@@ -24,7 +21,7 @@ export async function submitEnquiry(req, res) {
         await createPublicEnquiry(data);
 
 
-    // Duplicate submission protection.
+    // The submission key has already been used.
 
     if (result.duplicate) {
 
@@ -33,12 +30,9 @@ export async function submitEnquiry(req, res) {
             success: false,
 
             message:
+                "This submission has already been received. Do not submit it again.",
 
-                "This enquiry has already been submitted. Please do not submit it again.",
-
-            code:
-
-                "DUPLICATE_SUBMISSION"
+            code: "DUPLICATE_SUBMISSION"
 
         });
 
@@ -50,7 +44,6 @@ export async function submitEnquiry(req, res) {
         success: true,
 
         message:
-
             "Your enquiry has been submitted successfully.",
 
         data: {
