@@ -817,7 +817,7 @@ model CompanySettings {
   id String @id @default("main") @db.VarChar(50)
 
   companyName     String @default("Sujal Play Industries") @db.VarChar(200)
-  tagline         String @default("Designed for Better Living")
+  tagline         String @default("Khushiyon Ka Khajana")
   motto           String @default("Play. Learn. Grow.")
   establishedYear Int    @default(2005)
 

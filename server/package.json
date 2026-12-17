@@ -12,7 +12,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:test": "node scripts/test-database.js",
-    "db:seed:catalogue": "node prisma/seed/catalogue.seed.js"
+    "db:seed:catalogue": "node prisma/seed/catalogue.seed.js",
+    "db:seed:company": "node prisma/seed/company.seed.js"
   },
   "keywords": [],
   "author": "",
