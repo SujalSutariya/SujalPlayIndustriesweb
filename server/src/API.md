@@ -636,3 +636,56 @@ spam protection and protected administrative
 access remain pending.
 
 The public POST endpoint is not yet registered.
+
+## Customer Enquiry Submission
+
+POST /api/v1/public/enquiries
+
+Currently enabled in development only.
+
+### Supported enquiry types
+
+- general
+- single-product
+- multi-product
+- new-project
+- customized-equipment
+- installation-support
+- after-sales-support
+- other
+
+### Submission behaviour
+
+- Customer consent is required.
+- Product IDs are verified against the database.
+- Only publicly available products are accepted.
+- Product names and codes are retrieved server-side.
+- Enquiry and item records use one transaction.
+- Historical product snapshots are retained.
+- Each submission has a unique submission key.
+- Duplicate submissions are rejected.
+- Customer data is not included in public responses.
+
+### Response status codes
+
+201: Enquiry created successfully.
+404: Selected product unavailable.
+409: Duplicate submission.
+422: Invalid request body.
+503: Database temporarily unavailable.
+
+### Testing
+
+npm run test:enquiry-validation
+npm run test:enquiries
+
+### Pending implementation
+
+- Production rate limiting
+- Spam and bot protection
+- Concurrent submission integration tests
+- Marketing attribution
+- Reference project enquiries
+- Customer notifications
+- Protected admin enquiry management
+- Public frontend integration

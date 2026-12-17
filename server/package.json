@@ -22,7 +22,8 @@
     "test:catalogue": "node scripts/test-catalogue.js",
     "test:projects": "node scripts/test-projects.js",
     "test:presence": "node scripts/test-presence.js",
-    "test:enquiry-validation": "node scripts/test-enquiry-validation.js"
+    "test:enquiry-validation": "node scripts/test-enquiry-validation.js",
+    "test:enquiries": "node scripts/test-enquiries.js"
   },
   "keywords": [],
   "author": "",

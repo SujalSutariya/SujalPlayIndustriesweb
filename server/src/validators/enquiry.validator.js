@@ -9,7 +9,12 @@ import { z } from "zod";
 export const enquiryTypeSchema = z.enum([
     "general",
     "single-product",
-    "multi-product"
+    "multi-product",
+    "new-project",
+    "customized-equipment",
+    "installation-support",
+    "after-sales-support",
+    "other"
 ]);
 
 
@@ -75,13 +80,13 @@ const emailSchema = z.union([
 
 ])
 
-.optional()
+    .optional()
 
-.transform(value =>
+    .transform(value =>
 
-    value ? value.toLowerCase() : null
+        value ? value.toLowerCase() : null
 
-);
+    );
 
 
 // ==========================================
@@ -148,6 +153,24 @@ export const createEnquirySchema = z.object({
 
     projectType: optionalText(150),
 
+    designation: optionalText(150),
+
+    installationLocation: optionalText(500),
+
+    postalCode: optionalText(20),
+
+    preferredContactMethod: z.enum([
+        "PHONE",
+        "WHATSAPP",
+        "EMAIL"
+    ]).optional(),
+
+    language: z.enum([
+        "en",
+        "hi",
+        "gu"
+    ]).default("en"),
+
     requirements: optionalText(2000),
 
     items: z.array(enquiryItemSchema)
@@ -169,28 +192,57 @@ export const createEnquirySchema = z.object({
 
 }).strict()
 
-.superRefine((data, context) => {
+    .superRefine((data, context) => {
 
-    // General enquiry validation.
+        // General enquiry validation.
 
-    if (data.enquiryType === "general") {
+        if (
+            data.enquiryType !== "single-product" &&
+            data.enquiryType !== "multi-product"
+        ) {
 
-        if (!data.requirements) {
+            if (!data.requirements) {
 
-            context.addIssue({
+                context.addIssue({
 
-                code: "custom",
+                    code: "custom",
 
-                path: ["requirements"],
+                    path: ["requirements"],
 
-                message:
-                    "Please describe your requirements."
+                    message:
+                        "Please describe your requirements."
 
-            });
+                });
+
+            }
+
+            if (data.items.length > 0) {
+
+                context.addIssue({
+
+                    code: "custom",
+
+                    path: ["items"],
+
+                    message:
+                        "Select a product enquiry type to include product items."
+
+                });
+
+            }
 
         }
 
-        if (data.items.length > 0) {
+
+        // Single product enquiry validation.
+
+        if (
+
+            data.enquiryType === "single-product" &&
+
+            data.items.length !== 1
+
+        ) {
 
             context.addIssue({
 
@@ -199,90 +251,64 @@ export const createEnquirySchema = z.object({
                 path: ["items"],
 
                 message:
-                    "General enquiries cannot contain product items."
+                    "Select exactly one product."
 
             });
 
         }
 
-    }
 
+        // Multiple product enquiry validation.
 
-    // Single product enquiry validation.
+        if (
 
-    if (
+            data.enquiryType === "multi-product" &&
 
-        data.enquiryType === "single-product" &&
+            data.items.length < 2
 
-        data.items.length !== 1
-
-    ) {
-
-        context.addIssue({
-
-            code: "custom",
-
-            path: ["items"],
-
-            message:
-                "Select exactly one product."
-
-        });
-
-    }
-
-
-    // Multiple product enquiry validation.
-
-    if (
-
-        data.enquiryType === "multi-product" &&
-
-        data.items.length < 2
-
-    ) {
-
-        context.addIssue({
-
-            code: "custom",
-
-            path: ["items"],
-
-            message:
-                "Select at least two products."
-
-        });
-
-    }
-
-
-    // Duplicate product protection.
-
-    const productIds = new Set();
-
-
-    data.items.forEach((item, index) => {
-
-        const normalizedId =
-            item.productId.toLowerCase();
-
-        if (productIds.has(normalizedId)) {
+        ) {
 
             context.addIssue({
 
                 code: "custom",
 
-                path: ["items", index, "productId"],
+                path: ["items"],
 
                 message:
-                    "The same product cannot be added twice."
+                    "Select at least two products."
 
             });
 
         }
 
-        productIds.add(normalizedId);
+
+        // Duplicate product protection.
+
+        const productIds = new Set();
+
+
+        data.items.forEach((item, index) => {
+
+            const normalizedId =
+                item.productId.toLowerCase();
+
+            if (productIds.has(normalizedId)) {
+
+                context.addIssue({
+
+                    code: "custom",
+
+                    path: ["items", index, "productId"],
+
+                    message:
+                        "The same product cannot be added twice."
+
+                });
+
+            }
+
+            productIds.add(normalizedId);
+
+        });
 
     });
-
-});

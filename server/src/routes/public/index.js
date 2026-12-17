@@ -55,6 +55,8 @@ import categoryRoutes from "./category.routes.js";
 
 import presenceRoutes from "./presence.routes.js";
 
+import enquiryRoutes from "./enquiry.routes.js";
+
 
 const router = Router();
 
@@ -140,6 +142,15 @@ router.use("/gallery", galleryRoutes);
 
 router.use("/india-presence", presenceRoutes);
 
+// Development-only enquiry submission.
+// Production access will be enabled after
+// enquiry-specific security is implemented.
+
+if (env.NODE_ENV === "development") {
+
+    router.use("/enquiries", enquiryRoutes);
+
+}
 
 // router.use("/enquiries", enquiryRoutes);
 
