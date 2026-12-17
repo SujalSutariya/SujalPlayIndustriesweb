@@ -258,3 +258,63 @@ No matching products returns HTTP 200
 with an empty data array.
 
 Invalid query parameters return HTTP 422.
+
+## Public Product Details APIs
+
+GET /api/v1/public/products/:category/:slug
+
+Returns complete published product information.
+
+GET /api/v1/public/products/:category/:slug/related
+
+Returns related published products.
+
+### Product details response
+
+- Product identification
+- Name and descriptions
+- Category and subcategory
+- Cover photograph
+- Additional images
+- Visible custom specifications
+- Product SEO metadata
+- Breadcrumb navigation
+- Product enquiry information
+
+### Query parameters
+
+language: en, hi, gu.
+Default: en.
+
+Related products limit: 1 to 20.
+Default: 4.
+
+### Related product priority
+
+1. Same subcategory.
+2. Same category.
+3. Featured products prioritized within each group.
+
+The current product is excluded.
+
+### Publication protection
+
+Products and their associated categories
+must be published and not soft-deleted.
+
+Associated subcategories must also
+be publicly available.
+
+Only visible specifications are returned.
+
+Only eligible public image media is serialized.
+
+### Integration testing
+
+npm run test:catalogue
+
+Creates temporary development test records
+inside a transaction and rolls them back.
+
+Specification translations and actual storage
+integration remain pending.
