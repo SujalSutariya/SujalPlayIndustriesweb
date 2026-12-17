@@ -503,3 +503,49 @@ development-only transaction and rolled back.
 - Cloud media uploads
 - Protected project administration
 - Dynamic frontend integration
+
+## Public Gallery APIs
+
+GET /api/v1/public/gallery
+
+Returns eligible published gallery media.
+
+GET /api/v1/public/gallery/categories
+
+Returns categories with eligible gallery records.
+
+### Query parameters
+
+- page: Default 1
+- limit: Default 12, maximum 100
+- category: Gallery category value
+- type: all, image, video
+- search: Gallery title or description
+- sort: display-order, newest, oldest
+- language: en, hi, gu
+
+### Publication rules
+
+- Only published gallery entries are eligible.
+- Soft-deleted gallery entries are excluded.
+- Private and deleted media is excluded.
+- Associated projects must be published.
+- Deleted projects are excluded.
+- Unavailable media URLs are omitted.
+
+### Errors
+
+400: Unavailable gallery category.
+422: Invalid request parameters.
+503: Database temporarily unavailable.
+
+### Pending integration
+
+- Actual cloud storage uploads
+- Video thumbnails
+- Automatic project media synchronization
+- Database-wide duplicate protection
+- Full content translations
+- Non-empty gallery integration tests
+- Admin gallery management
+- Dynamic React integration

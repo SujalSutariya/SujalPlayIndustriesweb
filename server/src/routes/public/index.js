@@ -38,6 +38,8 @@ import {
 
 import projectRoutes from "./project.routes.js";
 
+import galleryRoutes from "./gallery.routes.js";
+
 
 // ==========================================
 // PUBLIC MODULE ROUTES
@@ -132,8 +134,8 @@ router.use("/testimonials", testimonialRouter);
 
 router.use("/projects", projectRoutes);
 
+router.use("/gallery", galleryRoutes);
 
-// router.use("/gallery", galleryRoutes);
 
 // router.use("/enquiries", enquiryRoutes);
 
