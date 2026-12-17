@@ -9,7 +9,7 @@ import {
 
 } from "../../src/config/database.js";
 
-import { env } from "../../src/config/env.js";
+import { verifySeedEnvironment } from "./seed.guard.js";
 
 import { catalogueCategories } from "./catalogue.data.js";
 
@@ -53,33 +53,7 @@ const summary = {
 // ENVIRONMENT PROTECTION
 // ==========================================
 
-function verifyEnvironment() {
 
-    if (env.NODE_ENV !== "development") {
-
-        throw new Error(
-            "Website content seeding is restricted to development."
-        );
-
-    }
-
-    const url = new URL(env.DATABASE_URL);
-
-    const expectedUsername =
-        "spi_runtime.ilsltwhhbxmrrelxemsb";
-
-    if (
-        decodeURIComponent(url.username)
-        !== expectedUsername
-    ) {
-
-        throw new Error(
-            "Incorrect development database connection."
-        );
-
-    }
-
-}
 
 
 // ==========================================
@@ -576,8 +550,8 @@ async function main() {
 
     try {
 
-        verifyEnvironment();
-
+        verifySeedEnvironment();
+        
         await connectDatabase();
 
         await seedContent();

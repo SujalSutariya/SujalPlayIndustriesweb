@@ -14,7 +14,11 @@
     "db:test": "node scripts/test-database.js",
     "db:seed:catalogue": "node prisma/seed/catalogue.seed.js",
     "db:seed:company": "node prisma/seed/company.seed.js",
-    "db:seed:content": "node prisma/seed/content.seed.js"
+    "db:seed:content": "node prisma/seed/content.seed.js",
+    "db:verify": "node scripts/verify-database.js",
+    "db:seed": "npm run db:seed:catalogue && npm run db:seed:company && npm run db:seed:content && npm run db:verify",
+    "db:status": "prisma migrate status",
+    "db:check": "npm run db:validate && npm run db:status && npm run db:test && npm run db:verify"
   },
   "keywords": [],
   "author": "",
