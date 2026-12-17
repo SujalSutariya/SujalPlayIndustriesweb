@@ -53,6 +53,8 @@ import seoRoutes from "./seo.routes.js";
 
 import categoryRoutes from "./category.routes.js";
 
+import presenceRoutes from "./presence.routes.js";
+
 
 const router = Router();
 
@@ -136,8 +138,11 @@ router.use("/projects", projectRoutes);
 
 router.use("/gallery", galleryRoutes);
 
+router.use("/india-presence", presenceRoutes);
+
 
 // router.use("/enquiries", enquiryRoutes);
 
 
 export default router;
+

@@ -549,3 +549,78 @@ Returns categories with eligible gallery records.
 - Non-empty gallery integration tests
 - Admin gallery management
 - Dynamic React integration
+
+## Public Installation Project APIs
+
+GET /api/v1/public/projects
+
+Returns published and non-deleted projects.
+
+GET /api/v1/public/projects/featured
+
+Returns published featured installations.
+
+GET /api/v1/public/projects/sectors
+
+Returns supported sectors and published project counts.
+
+GET /api/v1/public/projects/:slug
+
+Returns complete public project details.
+
+GET /api/v1/public/projects/:slug/related
+
+Returns related published projects.
+
+### Project list query parameters
+
+- page: Default 1
+- limit: Default 12, maximum 100
+- search: Project name, client, location or description
+- sector: Supported project sector enum
+- state: Case-insensitive state filter
+- city: Case-insensitive city filter
+- featured: true or false
+- language: en, hi, gu
+
+### Sorting
+
+- display-order
+- newest
+- oldest
+- name-asc
+- name-desc
+
+### Project details
+
+Returns public project information, photographs,
+scope of work, associated published equipment,
+completion date, location and SEO metadata.
+
+### Privacy
+
+Internal project notes, exact customer addresses
+and installed equipment quantities are not exposed.
+
+### Publication rules
+
+- Only published projects are returned.
+- Soft-deleted projects are excluded.
+- Private and deleted media is excluded.
+- Associated equipment must be publicly available.
+- Related projects prioritize the same sector.
+
+### Integration testing
+
+npm run test:projects
+
+Temporary test records are created inside a
+development-only transaction and rolled back.
+
+### Pending integration
+
+- Gallery synchronization
+- India Presence map locations
+- Cloud media uploads
+- Protected project administration
+- Dynamic frontend integration
