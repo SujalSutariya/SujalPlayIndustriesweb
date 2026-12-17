@@ -372,3 +372,59 @@ Referenced categories support existing translations.
 - Admin content editing
 - Revision history management
 - Dynamic React rendering
+
+## Clientele, Industries and Testimonials APIs
+
+GET /api/v1/public/clients
+
+Returns published client records and eligible
+public logo media.
+
+Query parameters:
+
+- language: en, hi, gu
+- limit: 1 to 500, default 100
+
+GET /api/v1/public/industries
+
+Returns all published and non-deleted industries.
+
+GET /api/v1/public/industries/:slug
+
+Returns an individual published industry.
+
+GET /api/v1/public/testimonials
+
+Returns published customer testimonials.
+
+Query parameters:
+
+- language: en, hi, gu
+- limit: 1 to 100, default 20
+
+### Publication rules
+
+- Draft records are excluded.
+- Archived records are excluded.
+- Soft-deleted records are excluded.
+- Records follow displayOrder.
+- Only eligible public image media is returned.
+- Private customer information is not exposed.
+
+### Media
+
+Unavailable media returns null.
+
+Cloud storage integration remains pending.
+
+### Languages
+
+English base content is currently returned.
+
+Full translation integration remains pending.
+
+### Errors
+
+404: Requested industry unavailable.
+422: Invalid request parameters.
+503: Database temporarily unavailable.

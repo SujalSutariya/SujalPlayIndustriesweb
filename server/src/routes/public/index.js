@@ -30,6 +30,12 @@ import {
     aboutRouter
 } from "./content.routes.js";
 
+import {
+    clientRouter,
+    industryRouter,
+    testimonialRouter
+} from "./engagement.routes.js";
+
 
 // ==========================================
 // PUBLIC MODULE ROUTES
@@ -115,6 +121,12 @@ router.use("/products", productRoutes);
 router.use("/homepage", homepageRouter);
 
 router.use("/about", aboutRouter);
+
+router.use("/clients", clientRouter);
+
+router.use("/industries", industryRouter);
+
+router.use("/testimonials", testimonialRouter);
 
 // router.use("/projects", projectRoutes);
 
