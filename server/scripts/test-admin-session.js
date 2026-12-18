@@ -2,28 +2,19 @@ import assert from "node:assert/strict";
 
 
 // ========================================
-// TEST CONFIGURATION
+// CONFIGURATION
 // ========================================
 
 const BASE_URL =
-
     "http://localhost:4000/api/v1/admin/auth";
 
-
 const ADMIN_ORIGIN =
-
     "http://localhost:5174";
 
-
-const email =
-
-    process.argv[2]?.trim();
-
+const email = process.argv[2]?.trim();
 
 const password =
-
     process.env.SPI_TEST_ADMIN_PASSWORD;
-
 
 delete process.env.SPI_TEST_ADMIN_PASSWORD;
 
@@ -42,21 +33,15 @@ function saveCookies(response) {
     const headers =
         response.headers.getSetCookie();
 
-
     for (const header of headers) {
 
-        const pair =
-            header.split(";")[0];
+        const pair = header.split(";")[0];
 
-        const index =
-            pair.indexOf("=");
+        const index = pair.indexOf("=");
 
-        const name =
-            pair.slice(0, index);
+        const name = pair.slice(0, index);
 
-        const value =
-            pair.slice(index + 1);
-
+        const value = pair.slice(index + 1);
 
         if (
 
@@ -84,14 +69,22 @@ function saveCookies(response) {
 // ========================================
 
 async function request(
+
     path,
-    body,
-    useCookies = true
+
+    body = {},
+
+    useCookies = true,
+
+    method = "POST",
+
+    origin = ADMIN_ORIGIN
+
 ) {
 
     const headers = {
 
-        Origin: ADMIN_ORIGIN,
+        Origin: origin,
 
         "Content-Type": "application/json"
 
@@ -120,11 +113,19 @@ async function request(
 
         {
 
-            method: "POST",
+            method,
 
             headers,
 
-            body: JSON.stringify(body),
+            ...(method !== "GET"
+
+                ? {
+                    body: JSON.stringify(body)
+                }
+
+                : {}
+
+            ),
 
             signal: AbortSignal.timeout(20000)
 
@@ -149,22 +150,29 @@ async function request(
 // TEST HELPER
 // ========================================
 
-async function runTest(
-    name,
-    callback
-) {
+async function runTest(name, callback) {
 
-    await callback();
+    try {
 
-    passed++;
+        await callback();
 
-    console.log(`PASS: ${name}`);
+        passed++;
+
+        console.log(`PASS: ${name}`);
+
+    } catch (error) {
+
+        console.error(`FAIL: ${name}`);
+
+        throw error;
+
+    }
 
 }
 
 
 // ========================================
-// RUN INTEGRATION TESTS
+// MAIN TEST FUNCTION
 // ========================================
 
 async function main() {
@@ -187,16 +195,21 @@ async function main() {
 
     try {
 
-        // TEST 1: REJECT MISSING SESSION.
+        // TEST 1
+        // MISSING REFRESH TOKEN
 
         await runTest(
             "Missing refresh token rejected",
             async () => {
 
                 const response = await request(
+
                     "/refresh",
+
                     {},
+
                     false
+
                 );
 
                 assert.equal(
@@ -208,7 +221,85 @@ async function main() {
         );
 
 
-        // TEST 2: SUCCESSFUL ADMIN LOGIN.
+        // TEST 2
+        // UNAUTHENTICATED PROFILE ACCESS
+
+        await runTest(
+            "Unauthenticated profile access rejected",
+            async () => {
+
+                const response = await request(
+
+                    "/me",
+
+                    {},
+
+                    false,
+
+                    "GET"
+
+                );
+
+                assert.equal(
+                    response.status,
+                    401
+                );
+
+            }
+        );
+
+
+        // TEST 3
+        // INVALID ACCESS TOKEN
+
+        await runTest(
+            "Invalid access token rejected",
+            async () => {
+
+                cookies.set(
+
+                    "spi_admin_access",
+
+                    "invalid-test-token"
+
+                );
+
+
+                try {
+
+                    const response = await request(
+
+                        "/me",
+
+                        {},
+
+                        true,
+
+                        "GET"
+
+                    );
+
+
+                    assert.equal(
+                        response.status,
+                        401
+                    );
+
+
+                } finally {
+
+                    cookies.delete(
+                        "spi_admin_access"
+                    );
+
+                }
+
+            }
+        );
+
+
+        // TEST 4
+        // SUCCESSFUL ADMIN LOGIN
 
         await runTest(
             "Successful Super Admin login",
@@ -257,7 +348,8 @@ async function main() {
         );
 
 
-        // TEST 3: AUTHENTICATION COOKIES.
+        // TEST 5
+        // AUTHENTICATION COOKIES
 
         await runTest(
             "Authentication cookies received",
@@ -275,15 +367,121 @@ async function main() {
         );
 
 
-        // TEST 4: REFRESH AUTHENTICATION SESSION.
+        // TEST 6
+        // AUTHENTICATED ADMIN PROFILE
+
+        await runTest(
+            "Authenticated admin profile retrieved",
+            async () => {
+
+                const response = await request(
+
+                    "/me",
+
+                    {},
+
+                    true,
+
+                    "GET"
+
+                );
+
+
+                assert.equal(
+                    response.status,
+                    200
+                );
+
+
+                const data =
+                    await response.json();
+
+
+                assert.equal(
+                    data.success,
+                    true
+                );
+
+
+                assert.equal(
+                    data.data.admin.role,
+                    "SUPER_ADMIN"
+                );
+
+
+                assert.equal(
+                    data.data.admin.status,
+                    "ACTIVE"
+                );
+
+
+                assert.equal(
+
+                    data.data.admin.email.toLowerCase(),
+
+                    email.toLowerCase()
+
+                );
+
+
+                assert.ok(
+
+                    response.headers
+
+                        .get("cache-control")
+
+                        ?.includes("no-store")
+
+                );
+
+            }
+        );
+
+
+        // TEST 7
+        // BLOCK PUBLIC WEBSITE ORIGIN
+
+        await runTest(
+            "Public website cannot access admin profile",
+            async () => {
+
+                const response = await request(
+
+                    "/me",
+
+                    {},
+
+                    true,
+
+                    "GET",
+
+                    "http://localhost:5173"
+
+                );
+
+
+                assert.equal(
+                    response.status,
+                    403
+                );
+
+            }
+        );
+
+
+        // TEST 8
+        // REFRESH ADMIN SESSION
 
         await runTest(
             "Admin session refreshed successfully",
             async () => {
 
                 const response = await request(
+
                     "/refresh",
+
                     {}
+
                 );
 
 
@@ -323,9 +521,7 @@ async function main() {
 
                         /;\s*HttpOnly(?:;|$)/i.test(header)
 
-                    ),
-
-                    "HTTP-only access cookie missing."
+                    )
 
                 );
 
@@ -340,9 +536,7 @@ async function main() {
 
                         /;\s*HttpOnly(?:;|$)/i.test(header)
 
-                    ),
-
-                    "HTTP-only refresh cookie missing."
+                    )
 
                 );
 
@@ -350,15 +544,19 @@ async function main() {
         );
 
 
-        // TEST 5: SUCCESSFUL LOGOUT.
+        // TEST 9
+        // LOGOUT ADMIN FIRST
 
         await runTest(
             "Admin logout successful",
             async () => {
 
                 const response = await request(
+
                     "/logout",
+
                     {}
+
                 );
 
 
@@ -379,43 +577,58 @@ async function main() {
 
 
                 assert.equal(
+
                     data.data.remoteRevocationConfirmed,
+
                     true
+
                 );
 
             }
         );
 
 
-        // TEST 6: VERIFY COOKIE REMOVAL.
+        // TEST 10
+        // CHECK REMOVED COOKIES
 
         await runTest(
             "Authentication cookies cleared",
             async () => {
 
                 assert.equal(
+
                     cookies.has("spi_admin_access"),
+
                     false
+
                 );
 
+
                 assert.equal(
+
                     cookies.has("spi_admin_refresh"),
+
                     false
+
                 );
 
             }
         );
 
 
-        // TEST 7: REFRESH AFTER LOGOUT.
+        // TEST 11
+        // REFRESH AFTER LOGOUT
 
         await runTest(
             "Refresh after logout rejected",
             async () => {
 
                 const response = await request(
+
                     "/refresh",
+
                     {}
+
                 );
 
 
@@ -428,13 +641,47 @@ async function main() {
         );
 
 
+        // TEST 12
+        // PROFILE ACCESS AFTER LOGOUT
+
+        await runTest(
+            "Profile access after logout rejected",
+            async () => {
+
+                const response = await request(
+
+                    "/me",
+
+                    {},
+
+                    true,
+
+                    "GET"
+
+                );
+
+
+                assert.equal(
+                    response.status,
+                    401
+                );
+
+            }
+        );
+
+
+        // FINAL RESULTS
+
         console.log("\n========================================");
 
         console.log(`PASSED: ${passed}`);
 
         console.log("FAILED: 0");
 
-        console.log("========================================");
+        console.log("TOTAL: 12");
+
+        console.log("========================================\n");
+
 
         console.log(
             "ALL ADMIN SESSION TESTS PASSED"
@@ -443,15 +690,18 @@ async function main() {
 
     } finally {
 
-        // Attempt to revoke a test session if a test fails.
+        // Cleanup if a test fails before logout.
 
         if (cookies.has("spi_admin_refresh")) {
 
             try {
 
                 const response = await request(
+
                     "/logout",
+
                     {}
+
                 );
 
                 if (!response.ok) {
@@ -461,6 +711,7 @@ async function main() {
                     );
 
                 }
+
 
             } catch {
 
@@ -486,7 +737,11 @@ main().catch(error => {
 
     console.error(error.message);
 
-    console.error(`Tests passed before failure: ${passed}`);
+    console.error(
+
+        `Tests passed before failure: ${passed}`
+
+    );
 
     process.exitCode = 1;
 

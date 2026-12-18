@@ -1,0 +1,111 @@
+import { Router } from "express";
+
+import cookieParser from "cookie-parser";
+
+
+import authRoutes from "./auth.routes.js";
+
+
+import {
+
+    requireAdminAuth
+
+} from "../../middleware/requireAdminAuth.js";
+
+
+import {
+
+    requireAdminOrigin,
+
+    preventAdminAuthCaching
+
+} from "../../middleware/adminAuthSecurity.js";
+
+
+import {
+
+    requirePermission
+
+} from "../../middleware/requirePermission.js";
+
+
+import {
+
+    PERMISSIONS
+
+} from "../../config/adminPermissions.js";
+
+
+import {
+
+    getAdminPermissionsController
+
+} from "../../controllers/adminPermissions.controller.js";
+
+
+const router = Router();
+
+
+// ========================================
+// AUTHENTICATION ROUTES
+// ========================================
+
+router.use(
+
+    "/auth",
+
+    authRoutes
+
+);
+
+
+// ========================================
+// PROTECT ALL FOLLOWING ADMIN ROUTES
+// ========================================
+
+router.use(cookieParser());
+
+router.use(preventAdminAuthCaching);
+
+router.use(requireAdminOrigin);
+
+router.use(requireAdminAuth);
+
+
+// ========================================
+// ADMIN PERMISSIONS
+// ========================================
+
+router.get(
+
+    "/permissions",
+
+    requirePermission(
+        PERMISSIONS.DASHBOARD_VIEW
+    ),
+
+    getAdminPermissionsController
+
+);
+
+
+// ========================================
+// FUTURE ADMIN ROUTES
+// ========================================
+
+// router.use("/dashboard", dashboardRoutes);
+
+// router.use("/products", productRoutes);
+
+// router.use("/categories", categoryRoutes);
+
+// router.use("/media", mediaRoutes);
+
+// router.use("/enquiries", enquiryRoutes);
+
+// router.use("/settings", settingsRoutes);
+
+// router.use("/users", adminUserRoutes);
+
+
+export default router;

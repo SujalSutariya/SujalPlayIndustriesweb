@@ -32,7 +32,8 @@
     "test:admin-repository": "node scripts/test-admin-repository.js",
     "auth:create-super-admin": "node scripts/create-super-admin.js",
     "test:admin-login": "node scripts/test-admin-login.js",
-    "test:admin-session": "node scripts/test-admin-session.js"
+    "test:admin-session": "node scripts/test-admin-session.js",
+    "test:admin-permissions": "node scripts/test-admin-permissions.js"
   },
   "keywords": [],
   "author": "",

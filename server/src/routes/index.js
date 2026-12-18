@@ -11,7 +11,7 @@ import {
     sendSuccess
 } from "../utils/ApiResponse.js";
 
-import adminAuthRoutes from "./admin/auth.routes.js";
+import adminRoutes from "./admin/index.js";
 
 import { env } from "../config/env.js";
 
@@ -42,10 +42,7 @@ router.use("/public", publicRoutes);
 
 if (env.NODE_ENV === "development") {
 
-    router.use(
-        "/admin/auth",
-        adminAuthRoutes
-    );
+    router.use("/admin", adminRoutes);
 
 }
 

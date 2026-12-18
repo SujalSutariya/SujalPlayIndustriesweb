@@ -21,6 +21,20 @@ import {
 
 import {
 
+    getCurrentAdminController
+
+} from "../../controllers/adminProfile.controller.js";
+
+
+import {
+
+    requireAdminAuth
+
+} from "../../middleware/requireAdminAuth.js";
+
+
+import {
+
     preventAdminAuthCaching,
 
     requireAdminOrigin,
@@ -80,6 +94,25 @@ router.post(
     adminRefreshRateLimiter,
 
     refreshAdminController
+
+);
+
+
+// ========================================
+// GET CURRENT ADMIN PROFILE
+// ========================================
+
+router.get(
+
+    "/me",
+
+    preventAdminAuthCaching,
+
+    requireAdminOrigin,
+
+    requireAdminAuth,
+
+    getCurrentAdminController
 
 );
 
