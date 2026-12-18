@@ -11,6 +11,11 @@ import {
 
 } from "../repositories/admin.repository.js";
 
+import {
+
+    hasActiveSupabaseSession
+
+} from "../repositories/adminSession.repository.js";
 
 // ========================================
 // VALIDATE REFRESH TOKEN
@@ -136,6 +141,26 @@ export async function refreshAdminSession(
                 data.user.id
 
             );
+
+        const sessionActive =
+            await hasActiveSupabaseSession(
+
+                data.session.access_token,
+
+                data.user.id
+
+            );
+
+
+        if (!sessionActive) {
+
+            return {
+
+                success: false
+
+            };
+
+        }
 
 
         if (!admin) {

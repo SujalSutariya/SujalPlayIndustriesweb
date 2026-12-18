@@ -547,6 +547,18 @@ async function main() {
         // TEST 9
         // LOGOUT ADMIN FIRST
 
+        const previousAccessToken =
+            cookies.get("spi_admin_access");
+
+
+        assert.ok(
+
+            previousAccessToken,
+
+            "Access token missing before logout."
+
+        );
+        
         await runTest(
             "Admin logout successful",
             async () => {
@@ -586,6 +598,11 @@ async function main() {
 
             }
         );
+
+        // Preserve the access token for revocation testing.
+        // Never print or save this token.
+
+        
 
 
         // TEST 10
@@ -669,6 +686,60 @@ async function main() {
             }
         );
 
+        // TEST 13
+        // REJECT PREVIOUSLY ISSUED TOKEN AFTER LOGOUT
+
+        await runTest(
+
+            "Revoked access token rejected",
+
+            async () => {
+
+                cookies.set(
+
+                    "spi_admin_access",
+
+                    previousAccessToken
+
+                );
+
+
+                try {
+
+                    const response = await request(
+
+                        "/me",
+
+                        {},
+
+                        true,
+
+                        "GET"
+
+                    );
+
+
+                    assert.equal(
+
+                        response.status,
+
+                        401
+
+                    );
+
+
+                } finally {
+
+                    cookies.delete(
+                        "spi_admin_access"
+                    );
+
+                }
+
+            }
+
+        );
+
 
         // FINAL RESULTS
 
@@ -678,7 +749,7 @@ async function main() {
 
         console.log("FAILED: 0");
 
-        console.log("TOTAL: 12");
+        console.log("TOTAL: 13");
 
         console.log("========================================\n");
 

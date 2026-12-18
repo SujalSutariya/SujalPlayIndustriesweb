@@ -11,6 +11,12 @@ import {
 
 } from "../repositories/admin.repository.js";
 
+import {
+
+    hasActiveSupabaseSession
+
+} from "../repositories/adminSession.repository.js";
+
 
 // ========================================
 // ADMIN LOGIN SERVICE
@@ -114,6 +120,26 @@ export async function loginAdmin({
                 data.user.id
 
             );
+
+        const sessionActive =
+            await hasActiveSupabaseSession(
+
+                data.session.access_token,
+
+                data.user.id
+
+            );
+
+
+        if (!sessionActive) {
+
+            return {
+
+                success: false
+
+            };
+
+        }   
 
 
         if (!admin) {

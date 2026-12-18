@@ -18,6 +18,11 @@ import {
 
 } from "../utils/adminCookies.js";
 
+import {
+
+    hasActiveSupabaseSession
+
+} from "../repositories/adminSession.repository.js";
 
 // ========================================
 // AUTHENTICATION ERROR RESPONSE
@@ -94,7 +99,7 @@ export async function requireAdminAuth(
         const accessToken =
 
             req.cookies?.[
-                ADMIN_COOKIE_NAMES.accessToken
+            ADMIN_COOKIE_NAMES.accessToken
             ];
 
 
@@ -212,6 +217,36 @@ export async function requireAdminAuth(
                 data.user.id
 
             );
+
+        // Verify the Supabase session still exists.
+
+        const sessionActive =
+            await hasActiveSupabaseSession(
+
+                accessToken,
+
+                data.user.id
+
+            );
+
+
+        if (!sessionActive) {
+
+            return sendAuthError(
+
+                req,
+
+                res,
+
+                401,
+
+                "INVALID_SESSION",
+
+                "Your session has expired or has been revoked. Please log in again."
+
+            );
+
+        }
 
 
         // 6. Reject unauthorized accounts.
