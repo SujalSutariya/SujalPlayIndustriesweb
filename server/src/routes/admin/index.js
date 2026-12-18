@@ -42,6 +42,11 @@ import {
 
 } from "../../controllers/adminPermissions.controller.js";
 
+import {
+
+    getAuditLogsController
+
+} from "../../controllers/audit.controller.js";
 
 const router = Router();
 
@@ -85,6 +90,22 @@ router.get(
     ),
 
     getAdminPermissionsController
+
+);
+
+// ========================================
+// ADMIN AUDIT LOGS
+// ========================================
+
+router.get(
+
+    "/audit-logs",
+
+    requirePermission(
+        PERMISSIONS.AUDIT_VIEW
+    ),
+
+    getAuditLogsController
 
 );
 

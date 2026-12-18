@@ -279,9 +279,17 @@ export async function logoutAdminSession(
 
         return {
 
-            success: true,
+            success: !logoutError,
 
-            remoteRevocationConfirmed: false
+            remoteRevocationConfirmed: !logoutError,
+
+            authUserId:
+
+                data.user?.id ||
+
+                data.session?.user?.id ||
+
+                null
 
         };
 

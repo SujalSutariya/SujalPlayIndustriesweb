@@ -17,6 +17,12 @@ import {
 
 } from "../utils/adminCookies.js";
 
+import {
+
+    recordAuthAudit
+
+} from "../services/audit.service.js";
+
 
 // ========================================
 // REFRESH SESSION CONTROLLER
@@ -137,9 +143,16 @@ export async function refreshAdminController(
 // LOGOUT CONTROLLER
 // ========================================
 
+// ========================================
+// LOGOUT CONTROLLER
+// ========================================
+
 export async function logoutAdminController(
+
     req,
+
     res
+
 ) {
 
     const requestId =
@@ -160,7 +173,9 @@ export async function logoutAdminController(
 
         const result =
             await logoutAdminSession(
+
                 refreshToken
+
             );
 
 
@@ -168,6 +183,18 @@ export async function logoutAdminController(
 
 
         if (!result.success) {
+
+            await recordAuthAudit({
+
+                event: "LOGOUT_ERROR",
+
+                authUserId:
+                    result.authUserId ?? null,
+
+                requestId
+
+            });
+
 
             return res.status(503).json({
 
@@ -185,15 +212,40 @@ export async function logoutAdminController(
         }
 
 
+        // Record successful or local-only logout.
+
+        await recordAuthAudit({
+
+            event:
+
+                result.remoteRevocationConfirmed
+
+                    ? "LOGOUT_SUCCESS"
+
+                    : "LOGOUT_LOCAL",
+
+
+            authUserId:
+
+                result.authUserId ?? null,
+
+
+            requestId
+
+        });
+
+
         return res.status(200).json({
 
             success: true,
 
-            message: "Admin logged out successfully.",
+            message:
+                "Admin logged out successfully.",
 
             data: {
 
                 remoteRevocationConfirmed:
+
                     result.remoteRevocationConfirmed
 
             },
@@ -206,6 +258,15 @@ export async function logoutAdminController(
     } catch {
 
         clearAdminAuthCookies(res);
+
+
+        await recordAuthAudit({
+
+            event: "LOGOUT_ERROR",
+
+            requestId
+
+        });
 
 
         return res.status(503).json({

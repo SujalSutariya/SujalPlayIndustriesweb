@@ -19,32 +19,55 @@ import {
 } from "../utils/adminCookies.js";
 
 
+import {
+
+    recordAuthAudit
+
+} from "../services/audit.service.js";
+
+
+
+
 // ========================================
 // ADMIN LOGIN CONTROLLER
 // ========================================
 
 export async function adminLoginController(
+
     req,
+
     res,
+
     next
+
 ) {
+
+    const requestId =
+
+        req.requestId ||
+
+        res.getHeader("X-Request-ID");
+
 
     try {
 
-        const requestId =
-
-            req.requestId ||
-
-            res.getHeader("X-Request-ID");
-
-
-        // 1. Validate submitted data.
+        // 1. Validate login data.
 
         const validated =
+
             adminLoginSchema.safeParse(req.body);
 
 
         if (!validated.success) {
+
+            await recordAuthAudit({
+
+                event: "LOGIN_VALIDATION",
+
+                requestId
+
+            });
+
 
             return res.status(400).json({
 
@@ -62,7 +85,7 @@ export async function adminLoginController(
         }
 
 
-        // 2. Authenticate admin.
+        // 2. Authenticate administrator.
 
         const result = await loginAdmin(
 
@@ -74,6 +97,15 @@ export async function adminLoginController(
         // 3. Handle authentication service failure.
 
         if (result.unavailable) {
+
+            await recordAuthAudit({
+
+                event: "LOGIN_UNAVAILABLE",
+
+                requestId
+
+            });
+
 
             return res.status(503).json({
 
@@ -91,9 +123,18 @@ export async function adminLoginController(
         }
 
 
-        // 4. Reject invalid or unauthorized accounts.
+        // 4. Reject invalid credentials.
 
         if (!result.success) {
+
+            await recordAuthAudit({
+
+                event: "LOGIN_INVALID",
+
+                requestId
+
+            });
+
 
             return res.status(401).json({
 
@@ -111,7 +152,7 @@ export async function adminLoginController(
         }
 
 
-        // 5. Set authentication cookies.
+        // 5. Create authentication cookies.
 
         setAdminAuthCookies(
 
@@ -122,13 +163,27 @@ export async function adminLoginController(
         );
 
 
-        // 6. Return safe admin profile.
+        // 6. Record successful administrator login.
+
+        await recordAuthAudit({
+
+            event: "LOGIN_SUCCESS",
+
+            admin: result.admin,
+
+            requestId
+
+        });
+
+
+        // 7. Return safe administrator profile.
 
         return res.status(200).json({
 
             success: true,
 
-            message: "Admin login successful.",
+            message:
+                "Admin login successful.",
 
             data: {
 
@@ -142,6 +197,15 @@ export async function adminLoginController(
 
 
     } catch (error) {
+
+        await recordAuthAudit({
+
+            event: "LOGIN_ERROR",
+
+            requestId
+
+        });
+
 
         return next(error);
 
