@@ -1,0 +1,461 @@
+[1mdiff --git a/server/package.json b/server/package.json[m
+[1mindex 83dc405..1c6b9ee 100644[m
+[1m--- a/server/package.json[m
+[1m+++ b/server/package.json[m
+[36m@@ -26,7 +26,8 @@[m
+     "test:enquiries": "node scripts/test-enquiries.js",[m
+     "test:enquiry-security": "node scripts/test-enquiry-security.js",[m
+     "test:enquiry-concurrency": "node scripts/test-enquiry-concurrency.js",[m
+[31m-    "test:api-security": "node scripts/test-api-security.js"[m
+[32m+[m[32m    "test:api-security": "node scripts/test-api-security.js",[m
+[32m+[m[32m    "test:public-api": "node scripts/test-public-api.js"[m
+   },[m
+   "keywords": [],[m
+   "author": "",[m
+[1mdiff --git a/server/scripts/test-public-api.js b/server/scripts/test-public-api.js[m
+[1mnew file mode 100644[m
+[1mindex 0000000..e2abeed[m
+[1m--- /dev/null[m
+[1m+++ b/server/scripts/test-public-api.js[m
+[36m@@ -0,0 +1,440 @@[m
+[32m+[m[32mimport assert from "node:assert/strict";[m
+[32m+[m[32mimport { randomUUID } from "node:crypto";[m
+[32m+[m
+[32m+[m[32mconst BASE_URL = ([m
+[32m+[m[32m    process.env.TEST_API_URL ||[m
+[32m+[m[32m    "http://localhost:4000"[m
+[32m+[m[32m).replace(/\/+$/, "");[m
+[32m+[m
+[32m+[m[32mconst CLIENT_ORIGIN = new URL([m
+[32m+[m[32m    process.env.TEST_CLIENT_ORIGIN ||[m
+[32m+[m[32m    "http://localhost:5173"[m
+[32m+[m[32m).origin;[m
+[32m+[m
+[32m+[m[32mconst API_PREFIX = "/api/v1/public";[m
+[32m+[m
+[32m+[m[32mconst ENQUIRY_PATH = `${API_PREFIX}/enquiries`;[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m[32m// Use your existing working endpoint paths here.[m
+[32m+[m
+[32m+[m[32mconst PUBLIC_ENDPOINTS = [[m
+[32m+[m
+[32m+[m[32m    {[m
+[32m+[m[32m        name: "Company information",[m
+[32m+[m[32m        path: `${API_PREFIX}/company`[m
+[32m+[m[32m    },[m
+[32m+[m
+[32m+[m[32m    {[m
+[32m+[m[32m        name: "Product categories",[m
+[32m+[m[32m        path: `${API_PREFIX}/categories`[m
+[32m+[m[32m    },[m
+[32m+[m
+[32m+[m[32m    {[m
+[32m+[m[32m        name: "Products",[m
+[32m+[m[32m        path: `${API_PREFIX}/products`[m
+[32m+[m[32m    },[m
+[32m+[m
+[32m+[m[32m    {[m
+[32m+[m[32m        name: "Homepage content",[m
+[32m+[m[32m        path: `${API_PREFIX}/homepage`[m
+[32m+[m[32m    },[m
+[32m+[m
+[32m+[m[32m    {[m
+[32m+[m[32m        name: "Clientele",[m
+[32m+[m[32m        path: `${API_PREFIX}/clients`[m
+[32m+[m[32m    },[m
+[32m+[m
+[32m+[m[32m    {[m
+[32m+[m[32m        name: "Industries",[m
+[32m+[m[32m        path: `${API_PREFIX}/industries`[m
+[32m+[m[32m    },[m
+[32m+[m
+[32m+[m[32m    {[m
+[32m+[m[32m        name: "Testimonials",[m
+[32m+[m[32m        path: `${API_PREFIX}/testimonials`[m
+[32m+[m[32m    },[m
+[32m+[m
+[32m+[m[32m    {[m
+[32m+[m[32m        name: "Projects",[m
+[32m+[m[32m        path: `${API_PREFIX}/projects`[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m
+[32m+[m[32m];[m
+[32m+[m
+[32m+[m
+[32m+[m[32m// ========================================[m
+[32m+[m[32m// TEST UTILITIES[m
+[32m+[m[32m// ========================================[m
+[32m+[m
+[32m+[m[32mlet passed = 0;[m
+[32m+[m[32mlet failed = 0;[m
+[32m+[m
+[32m+[m
+[32m+[m[32masync function request(path, options = {}) {[m
+[32m+[m
+[32m+[m[32m    const response = await fetch([m
+[32m+[m[32m        `${BASE_URL}${path}`,[m
+[32m+[m[32m        {[m
+[32m+[m[32m            ...options,[m
+[32m+[m[32m            redirect: "manual",[m
+[32m+[m[32m            signal: AbortSignal.timeout(15000)[m
+[32m+[m[32m        }[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    return response;[m
+[32m+[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m
+[32m+[m[32masync function readJSON(response) {[m
+[32m+[m
+[32m+[m[32m    const contentType =[m
+[32m+[m[32m        response.headers.get("content-type") || "";[m
+[32m+[m
+[32m+[m[32m    assert.ok([m
+[32m+[m[32m        contentType.includes("application/json"),[m
+[32m+[m[32m        "Expected JSON response"[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    return response.json();[m
+[32m+[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m
+[32m+[m[32masync function runTest(name, callback) {[m
+[32m+[m
+[32m+[m[32m    try {[m
+[32m+[m
+[32m+[m[32m        await callback();[m
+[32m+[m
+[32m+[m[32m        passed++;[m
+[32m+[m
+[32m+[m[32m        console.log(`PASS: ${name}`);[m
+[32m+[m
+[32m+[m[32m    } catch (error) {[m
+[32m+[m
+[32m+[m[32m        failed++;[m
+[32m+[m
+[32m+[m[32m        console.error(`FAIL: ${name}`);[m
+[32m+[m
+[32m+[m[32m        console.error(`      ${error.message}`);[m
+[32m+[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m
+[32m+[m[32m// ========================================[m
+[32m+[m[32m// RUN TESTS[m
+[32m+[m[32m// ========================================[m
+[32m+[m
+[32m+[m[32masync function main() {[m
+[32m+[m
+[32m+[m[32m    console.log("\n========================================");[m
+[32m+[m[32m    console.log("SUJAL PLAY INDUSTRIES");[m
+[32m+[m[32m    console.log("PUBLIC API INTEGRATION TESTS");[m
+[32m+[m[32m    console.log("========================================");[m
+[32m+[m
+[32m+[m[32m    console.log(`API URL: ${BASE_URL}\n`);[m
+[32m+[m
+[32m+[m[32m    console.log(`CLIENT ORIGIN: ${CLIENT_ORIGIN}`);[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    // 1. HEALTH CHECK[m
+[32m+[m
+[32m+[m[32m    await runTest("Backend health check", async () => {[m
+[32m+[m
+[32m+[m[32m        const response = await request("/api/health");[m
+[32m+[m
+[32m+[m[32m        assert.equal(response.status, 200);[m
+[32m+[m
+[32m+[m[32m        await readJSON(response);[m
+[32m+[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    // 2. PUBLIC ENDPOINTS[m
+[32m+[m
+[32m+[m[32m    for (const endpoint of PUBLIC_ENDPOINTS) {[m
+[32m+[m
+[32m+[m[32m        await runTest(endpoint.name, async () => {[m
+[32m+[m
+[32m+[m[32m            const response = await request(endpoint.path);[m
+[32m+[m
+[32m+[m[32m            assert.equal([m
+[32m+[m[32m                response.status,[m
+[32m+[m[32m                200,[m
+[32m+[m[32m                `${endpoint.path} returned HTTP ${response.status}`[m
+[32m+[m[32m            );[m
+[32m+[m
+[32m+[m[32m            const data = await readJSON(response);[m
+[32m+[m
+[32m+[m[32m            assert.ok([m
+[32m+[m[32m                data !== null &&[m
+[32m+[m[32m                typeof data === "object"[m
+[32m+[m[32m            );[m
+[32m+[m
+[32m+[m[32m            assert.notEqual(data.success, false);[m
+[32m+[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    const samplePath = PUBLIC_ENDPOINTS[0].path;[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    // 3. SECURITY HEADERS[m
+[32m+[m
+[32m+[m[32m    await runTest("Backend security headers", async () => {[m
+[32m+[m
+[32m+[m[32m        const response = await request(samplePath);[m
+[32m+[m
+[32m+[m[32m        assert.equal(response.status, 200);[m
+[32m+[m
+[32m+[m[32m        assert.equal([m
+[32m+[m[32m            response.headers.get("x-powered-by"),[m
+[32m+[m[32m            null[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        assert.equal([m
+[32m+[m[32m            response.headers.get("x-content-type-options"),[m
+[32m+[m[32m            "nosniff"[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        assert.ok([m
+[32m+[m[32m            response.headers.get("ratelimit")[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    // 4. APPROVED WEBSITE ORIGIN[m
+[32m+[m
+[32m+[m[32m    await runTest("Approved CORS origin", async () => {[m
+[32m+[m
+[32m+[m[32m        const response = await request(samplePath, {[m
+[32m+[m
+[32m+[m[32m            headers: {[m
+[32m+[m[32m                Origin: CLIENT_ORIGIN[m
+[32m+[m[32m            }[m
+[32m+[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        assert.equal(response.status, 200);[m
+[32m+[m
+[32m+[m[32m        assert.equal([m
+[32m+[m[32m            response.headers.get([m
+[32m+[m[32m                "access-control-allow-origin"[m
+[32m+[m[32m            ),[m
+[32m+[m[32m            CLIENT_ORIGIN[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    // 5. UNKNOWN WEBSITE ORIGIN[m
+[32m+[m
+[32m+[m[32m    await runTest("Unapproved CORS origin", async () => {[m
+[32m+[m
+[32m+[m[32m        const response = await request(samplePath, {[m
+[32m+[m
+[32m+[m[32m            headers: {[m
+[32m+[m[32m                Origin: "https://unapproved.example"[m
+[32m+[m[32m            }[m
+[32m+[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        const allowedOrigin =[m
+[32m+[m[32m            response.headers.get([m
+[32m+[m[32m                "access-control-allow-origin"[m
+[32m+[m[32m            );[m
+[32m+[m
+[32m+[m[32m        assert.equal(allowedOrigin, null);[m
+[32m+[m
+[32m+[m[32m        assert.ok([m
+[32m+[m[32m            response.status < 500,[m
+[32m+[m[32m            "CORS rejection returned a server error"[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    // 6. CORS PREFLIGHT[m
+[32m+[m
+[32m+[m[32m    await runTest("Enquiry CORS preflight", async () => {[m
+[32m+[m
+[32m+[m[32m        const response = await request(ENQUIRY_PATH, {[m
+[32m+[m
+[32m+[m[32m            method: "OPTIONS",[m
+[32m+[m
+[32m+[m[32m            headers: {[m
+[32m+[m
+[32m+[m[32m                Origin: CLIENT_ORIGIN,[m
+[32m+[m
+[32m+[m[32m                "Access-Control-Request-Method": "POST",[m
+[32m+[m
+[32m+[m[32m                "Access-Control-Request-Headers":[m
+[32m+[m[32m                    "content-type"[m
+[32m+[m
+[32m+[m[32m            }[m
+[32m+[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        assert.ok([m
+[32m+[m[32m            [200, 204].includes(response.status)[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        assert.equal([m
+[32m+[m[32m            response.headers.get([m
+[32m+[m[32m                "access-control-allow-origin"[m
+[32m+[m[32m            ),[m
+[32m+[m[32m            CLIENT_ORIGIN[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        const methods =[m
+[32m+[m[32m            response.headers.get([m
+[32m+[m[32m                "access-control-allow-methods"[m
+[32m+[m[32m            ) || "";[m
+[32m+[m
+[32m+[m[32m        assert.ok([m
+[32m+[m[32m            methods.split(",")[m
+[32m+[m[32m                .map(method => method.trim())[m
+[32m+[m[32m                .includes("POST")[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    // 7. INVALID JSON[m
+[32m+[m
+[32m+[m[32m    // 7. INVALID JSON[m
+[32m+[m
+[32m+[m[32m    await runTest("Invalid JSON rejected", async () => {[m
+[32m+[m
+[32m+[m[32m        const response = await request(ENQUIRY_PATH, {[m
+[32m+[m
+[32m+[m[32m            method: "POST",[m
+[32m+[m
+[32m+[m[32m            headers: {[m
+[32m+[m[32m                "Content-Type": "application/json"[m
+[32m+[m[32m            },[m
+[32m+[m
+[32m+[m[32m            body: '{"name":'[m
+[32m+[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        assert.equal(response.status, 400);[m
+[32m+[m
+[32m+[m[32m        const data = await readJSON(response);[m
+[32m+[m
+[32m+[m[32m        assert.equal(data.success, false);[m
+[32m+[m
+[32m+[m[32m        assert.equal(data.code, "BAD_REQUEST");[m
+[32m+[m
+[32m+[m[32m        assert.equal(data.message, "Invalid JSON request.");[m
+[32m+[m
+[32m+[m[32m        assert.ok(data.requestId);[m
+[32m+[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    // 8. INVALID ENQUIRY[m
+[32m+[m
+[32m+[m[32m    await runTest("Invalid enquiry rejected", async () => {[m
+[32m+[m
+[32m+[m[32m        const response = await request(ENQUIRY_PATH, {[m
+[32m+[m
+[32m+[m[32m            method: "POST",[m
+[32m+[m
+[32m+[m[32m            headers: {[m
+[32m+[m[32m                "Content-Type": "application/json"[m
+[32m+[m[32m            },[m
+[32m+[m
+[32m+[m[32m            body: JSON.stringify({})[m
+[32m+[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        assert.ok([m
+[32m+[m[32m            [400, 422].includes(response.status),[m
+[32m+[m[32m            `Unexpected status: ${response.status}`[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        await readJSON(response);[m
+[32m+[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    // 9. ENQUIRY PRIVACY[m
+[32m+[m
+[32m+[m[32m    await runTest("Public enquiry access denied", async () => {[m
+[32m+[m
+[32m+[m[32m        const response = await request(ENQUIRY_PATH);[m
+[32m+[m
+[32m+[m[32m        assert.ok([m
+[32m+[m[32m            [401, 403, 404, 405].includes([m
+[32m+[m[32m                response.status[m
+[32m+[m[32m            ),[m
+[32m+[m[32m            `Unexpected status: ${response.status}`[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    // 10. UNKNOWN ROUTE[m
+[32m+[m
+[32m+[m[32m    await runTest("Unknown route returns 404", async () => {[m
+[32m+[m
+[32m+[m[32m        const response = await request([m
+[32m+[m[32m            `/api/v1/non-existent-${randomUUID()}`[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        assert.equal(response.status, 404);[m
+[32m+[m
+[32m+[m[32m        await readJSON(response);[m
+[32m+[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    // FINAL RESULTS[m
+[32m+[m
+[32m+[m[32m    console.log("\n========================================");[m
+[32m+[m
+[32m+[m[32m    console.log(`PASSED: ${passed}`);[m
+[32m+[m
+[32m+[m[32m    console.log(`FAILED: ${failed}`);[m
+[32m+[m
+[32m+[m[32m    console.log(`TOTAL:  ${passed + failed}`);[m
+[32m+[m
+[32m+[m[32m    console.log("========================================");[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    if (failed > 0) {[m
+[32m+[m
+[32m+[m[32m        console.log([m
+[32m+[m[32m            "\nSome integration tests failed."[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        process.exitCode = 1;[m
+[32m+[m
+[32m+[m[32m    } else {[m
+[32m+[m
+[32m+[m[32m        console.log([m
+[32m+[m[32m            "\nALL PUBLIC API TESTS PASSED"[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m
+[32m+[m[32mmain().catch((error) => {[m
+[32m+[m
+[32m+[m[32m    console.error(error.message);[m
+[32m+[m
+[32m+[m[32m    process.exitCode = 1;[m
+[32m+[m
+[32m+[m[32m});[m
+\ No newline at end of file[m
