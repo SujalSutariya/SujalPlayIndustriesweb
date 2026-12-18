@@ -27,8 +27,14 @@ import {
 
 import { ApiError } from "./utils/ApiError.js";
 
+import {
+    createApiRateLimiter,
+    handleBodyParserError
+} from "./middleware/apiSecurity.js";
+
 
 const app = express();
+
 
 
 // ==========================================
@@ -36,6 +42,8 @@ const app = express();
 // ==========================================
 
 app.disable("x-powered-by");
+
+app.set("trust proxy", false);
 
 
 // ==========================================
@@ -123,6 +131,7 @@ app.use(cors({
 
 }));
 
+app.use("/api/v1", createApiRateLimiter());
 
 // ==========================================
 // REQUEST BODY PROCESSING
@@ -201,3 +210,4 @@ app.use(errorHandler);
 
 
 export default app;
+

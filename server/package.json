@@ -25,7 +25,8 @@
     "test:enquiry-validation": "node scripts/test-enquiry-validation.js",
     "test:enquiries": "node scripts/test-enquiries.js",
     "test:enquiry-security": "node scripts/test-enquiry-security.js",
-    "test:enquiry-concurrency": "node scripts/test-enquiry-concurrency.js"
+    "test:enquiry-concurrency": "node scripts/test-enquiry-concurrency.js",
+    "test:api-security": "node scripts/test-api-security.js"
   },
   "keywords": [],
   "author": "",
