@@ -11,6 +11,10 @@ import {
     sendSuccess
 } from "../utils/ApiResponse.js";
 
+import adminAuthRoutes from "./admin/auth.routes.js";
+
+import { env } from "../config/env.js";
+
 const router = Router();
 
 router.get("/", (req, res) => {
@@ -31,5 +35,19 @@ router.get("/", (req, res) => {
 });
 
 router.use("/public", publicRoutes);
+
+// ========================================
+// ADMIN AUTHENTICATION ROUTES
+// ========================================
+
+if (env.NODE_ENV === "development") {
+
+    router.use(
+        "/admin/auth",
+        adminAuthRoutes
+    );
+
+}
+
 
 export default router;

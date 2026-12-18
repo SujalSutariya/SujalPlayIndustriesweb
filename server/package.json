@@ -30,7 +30,8 @@
     "test:public-api": "node scripts/test-public-api.js",
     "test:auth-utils": "node scripts/test-auth-utils.js",
     "test:admin-repository": "node scripts/test-admin-repository.js",
-    "auth:create-super-admin": "node scripts/create-super-admin.js"
+    "auth:create-super-admin": "node scripts/create-super-admin.js",
+    "test:admin-login": "node scripts/test-admin-login.js"
   },
   "keywords": [],
   "author": "",

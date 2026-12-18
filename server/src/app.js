@@ -85,7 +85,6 @@ app.use(cors({
 
         }
 
-
         return callback(
 
             ApiError.forbidden(
@@ -95,6 +94,8 @@ app.use(cors({
         );
 
     },
+
+    credentials: true,
 
 
     methods: [
@@ -128,6 +129,8 @@ app.use(cors({
         "X-Request-ID"
 
     ]
+
+    
 
 }));
 
