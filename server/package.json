@@ -28,7 +28,8 @@
     "test:enquiry-concurrency": "node scripts/test-enquiry-concurrency.js",
     "test:api-security": "node scripts/test-api-security.js",
     "test:public-api": "node scripts/test-public-api.js",
-    "test:auth-utils": "node scripts/test-auth-utils.js"
+    "test:auth-utils": "node scripts/test-auth-utils.js",
+    "test:admin-repository": "node scripts/test-admin-repository.js"
   },
   "keywords": [],
   "author": "",
