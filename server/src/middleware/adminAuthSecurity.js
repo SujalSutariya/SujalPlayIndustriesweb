@@ -162,3 +162,38 @@ export const adminLoginRateLimiter = rateLimit({
     }
 
 });
+
+// ========================================
+// SESSION REFRESH RATE LIMITER
+// ========================================
+
+export const adminRefreshRateLimiter = rateLimit({
+
+    windowMs: 15 * 60 * 1000,
+
+    limit: 60,
+
+    standardHeaders: "draft-8",
+
+    legacyHeaders: false,
+
+
+    handler: (req, res) => {
+
+        return sendError(
+
+            req,
+
+            res,
+
+            429,
+
+            "SESSION_RATE_LIMIT_EXCEEDED",
+
+            "Too many session refresh requests."
+
+        );
+
+    }
+
+});
