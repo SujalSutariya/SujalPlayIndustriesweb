@@ -29,7 +29,8 @@
     "test:api-security": "node scripts/test-api-security.js",
     "test:public-api": "node scripts/test-public-api.js",
     "test:auth-utils": "node scripts/test-auth-utils.js",
-    "test:admin-repository": "node scripts/test-admin-repository.js"
+    "test:admin-repository": "node scripts/test-admin-repository.js",
+    "auth:create-super-admin": "node scripts/create-super-admin.js"
   },
   "keywords": [],
   "author": "",
@@ -38,6 +39,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@supabase/supabase-js": "^2.120.1",
     "cors": "2.8.6",
     "dotenv": "18.0.10",
     "express": "5.3.0",
