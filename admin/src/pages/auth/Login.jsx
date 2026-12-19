@@ -112,7 +112,7 @@ export default function Login({ onLogin }) {
 
             setPassword("");
 
-            onLogin(result.data.admin);
+            await onLogin(result.data.admin);
 
 
         } catch (err) {
