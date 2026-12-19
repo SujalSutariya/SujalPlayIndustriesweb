@@ -192,3 +192,71 @@ select {
     }
 
 }
+
+/* ========================================
+   AUTHENTICATION LOADING
+======================================== */
+
+.spi-auth-loading {
+
+    min-height: 100vh;
+
+    min-height: 100dvh;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-direction: column;
+
+    gap: 18px;
+
+    padding: 24px;
+
+    text-align: center;
+
+    background: var(--spi-background);
+
+}
+
+
+.spi-auth-loading svg {
+
+    color: var(--spi-primary);
+
+}
+
+
+.spi-auth-loading p {
+
+    color: var(--spi-text-secondary);
+
+    font-size: 14px;
+
+}
+
+
+.spi-auth-loading button {
+
+    padding: 13px 24px;
+
+    background: var(--spi-primary);
+
+    border: none;
+
+    border-radius: 10px;
+
+    color: white;
+
+    font-weight: 650;
+
+}
+
+
+.spi-auth-loading button:hover {
+
+    background: var(--spi-primary-hover);
+
+}

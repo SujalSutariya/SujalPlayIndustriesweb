@@ -1,22 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
 
-    ShieldCheck,
+    Routes,
 
-    Server,
+    Route,
 
-    ArrowRight,
+    Navigate
 
-    LoaderCircle,
+} from "react-router-dom";
 
-    CheckCircle2,
+import toast from "react-hot-toast";
 
-    AlertCircle
+import { LoaderCircle } from "lucide-react";
 
-} from "lucide-react";
+import Login from "./pages/auth/Login";
 
-import { motion } from "motion/react";
+import Dashboard from "./pages/dashboard/Dashboard";
 
 import { getCurrentAdmin } from "./api/auth.api";
 
@@ -25,243 +25,230 @@ import "./styles/setup.css";
 
 export default function App() {
 
-    const [status, setStatus] = useState("idle");
+    const [admin, setAdmin] = useState(null);
 
-    const [message, setMessage] = useState("");
+    const [checking, setChecking] = useState(true);
 
-
-    async function checkConnection() {
-
-        setStatus("loading");
-
-        setMessage("");
+    const [connectionError, setConnectionError] =
+        useState(false);
 
 
-        try {
+    useEffect(() => {
 
-            const result = await getCurrentAdmin();
+        let active = true;
 
 
-            if (!result.success || !result.data?.admin) {
+        async function checkSession() {
 
-                throw new Error("Unexpected API response.");
+            try {
+
+                const result =
+                    await getCurrentAdmin();
+
+
+                if (
+
+                    active &&
+
+                    result.success &&
+
+                    result.data?.admin
+
+                ) {
+
+                    setAdmin(result.data.admin);
+
+                }
+
+            } catch (error) {
+
+                if (!active) return;
+
+
+                if (
+
+                    error.response?.status === 401 ||
+
+                    error.response?.status === 403
+
+                ) {
+
+                    setAdmin(null);
+
+                } else {
+
+                    setConnectionError(true);
+
+                }
+
+            } finally {
+
+                if (active) {
+
+                    setChecking(false);
+
+                }
 
             }
-
-
-            setStatus("success");
-
-            setMessage(
-                "Backend connected. Active admin session found."
-            );
-
-
-        } catch (error) {
-
-            if (
-
-                error.response?.status === 401 &&
-
-                [
-
-                    "AUTH_REQUIRED",
-
-                    "INVALID_SESSION"
-
-                ].includes(error.response?.data?.code)
-
-            ) {
-
-                setStatus("success");
-
-                setMessage(
-                    "Backend connected. Authentication is required."
-                );
-
-                return;
-
-            }
-
-
-            setStatus("error");
-
-            setMessage(
-
-                error.response?.data?.message ||
-
-                "Unable to connect to the admin backend."
-
-            );
 
         }
+
+
+        checkSession();
+
+
+        return () => {
+
+            active = false;
+
+        };
+
+    }, []);
+
+
+    function handleLogin(adminData) {
+
+        setAdmin(adminData);
+
+        toast.success("Login successful.");
+
+    }
+
+
+    function handleLogout() {
+
+        setAdmin(null);
+
+    }
+
+
+    if (checking) {
+
+        return (
+
+            <div className="spi-auth-loading">
+
+                <LoaderCircle
+
+                    size={35}
+
+                    className="spi-setup-spin"
+
+                />
+
+                <p>Checking your session...</p>
+
+            </div>
+
+        );
+
+    }
+
+
+    if (connectionError) {
+
+        return (
+
+            <div className="spi-auth-loading">
+
+                <h2>Unable to connect</h2>
+
+                <p>
+
+                    Please check the administration server.
+
+                </p>
+
+                <button
+
+                    type="button"
+
+                    onClick={() => window.location.reload()}
+
+                >
+
+                    Retry connection
+
+                </button>
+
+            </div>
+
+        );
 
     }
 
 
     return (
 
-        <main className="spi-setup">
+        <Routes>
 
-            <motion.section
+            <Route
 
-                className="spi-setup-card"
+                path="/login"
 
-                initial={{
+                element={
 
-                    opacity: 0,
+                    admin
 
-                    y: 24,
-
-                    scale: 0.97
-
-                }}
-
-                animate={{
-
-                    opacity: 1,
-
-                    y: 0,
-
-                    scale: 1
-
-                }}
-
-                transition={{
-
-                    duration: 0.5
-
-                }}
-
-            >
-
-                <div className="spi-setup-brand">
-
-                    <div className="spi-setup-logo">
-
-                        SPI<span>.</span>
-
-                    </div>
-
-                    <ShieldCheck size={30} />
-
-                </div>
-
-
-                <div className="spi-setup-content">
-
-                    <p className="spi-setup-company">
-
-                        SUJAL PLAY INDUSTRIES
-
-                    </p>
-
-
-                    <h1>
-
-                        Admin
-
-                        <br />
-
-                        <span>Workspace.</span>
-
-                    </h1>
-
-
-                    <p className="spi-setup-description">
-
-                        Verify the connection to your
-                        administration server.
-
-                    </p>
-
-                </div>
-
-
-                <div className="spi-setup-server">
-
-                    <Server size={21} />
-
-                    <div>
-
-                        <strong>Administration API</strong>
-
-                        <p>
-
-                            {import.meta.env.VITE_API_BASE_URL}
-
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <button
-
-                    type="button"
-
-                    onClick={checkConnection}
-
-                    disabled={status === "loading"}
-
-                    className="spi-setup-button"
-
-                >
-
-                    {status === "loading"
-
-                        ? "Checking connection..."
-
-                        : "Test connection"
-
-                    }
-
-
-                    {status === "loading" ? (
-
-                        <LoaderCircle
-                            className="spi-setup-spin"
-                            size={20}
+                        ? <Navigate
+                            to="/dashboard"
+                            replace
                         />
 
-                    ) : (
+                        : <Login
+                            onLogin={handleLogin}
+                        />
 
-                        <ArrowRight size={20} />
+                }
 
-                    )}
-
-                </button>
+            />
 
 
-                {message && (
+            <Route
 
-                    <div
+                path="/dashboard"
 
-                        role="status"
+                element={
 
-                        className={`spi-setup-message ${status}`}
+                    admin
 
-                    >
+                        ? <Dashboard
 
-                        {status === "success" ? (
+                            admin={admin}
 
-                            <CheckCircle2 size={18} />
+                            onLogout={handleLogout}
 
-                        ) : (
+                        />
 
-                            <AlertCircle size={18} />
+                        : <Navigate
+                            to="/login"
+                            replace
+                        />
 
-                        )}
+                }
 
-                        {message}
+            />
 
-                    </div>
 
-                )}
+            <Route
 
-            </motion.section>
+                path="*"
 
-        </main>
+                element={
+
+                    <Navigate
+
+                        to={admin ? "/dashboard" : "/login"}
+
+                        replace
+
+                    />
+
+                }
+
+            />
+
+        </Routes>
 
     );
 

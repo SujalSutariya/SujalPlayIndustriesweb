@@ -1,0 +1,978 @@
+/* ========================================
+   MAIN LOGIN LAYOUT
+======================================== */
+
+.spi-login {
+
+    min-height: 100vh;
+
+    min-height: 100dvh;
+
+    display: grid;
+
+    grid-template-columns: 55% 45%;
+
+    background: #ffffff;
+
+}
+
+
+/* ========================================
+   LEFT VISUAL SECTION
+======================================== */
+
+.spi-login-visual {
+
+    position: relative;
+
+    display: flex;
+
+    overflow: hidden;
+
+    isolation: isolate;
+
+    background:
+
+        radial-gradient(
+
+            circle at 80% 80%,
+
+            #4b262c,
+
+            transparent 55%
+
+        ),
+
+        #191b20;
+
+}
+
+
+.spi-login-background {
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: cover;
+
+    object-position: center;
+
+    z-index: -3;
+
+    animation: spiLoginBackground 18s ease-in-out infinite alternate;
+
+}
+
+
+@keyframes spiLoginBackground {
+
+    from {
+
+        transform: scale(1);
+
+    }
+
+    to {
+
+        transform: scale(1.07);
+
+    }
+
+}
+
+
+.spi-login-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: -2;
+
+    background:
+
+        linear-gradient(
+
+            180deg,
+
+            rgba(12, 15, 20, 0.56) 0%,
+
+            rgba(12, 15, 20, 0.12) 35%,
+
+            rgba(12, 15, 20, 0.72) 74%,
+
+            rgba(12, 15, 20, 0.92) 100%
+
+        ),
+
+        linear-gradient(
+
+            90deg,
+
+            rgba(12, 15, 20, 0.28),
+
+            transparent
+
+        );
+
+}
+
+
+.spi-login-visual-content {
+
+    position: relative;
+
+    z-index: 2;
+
+    width: 100%;
+
+    padding:
+
+        clamp(36px, 5vw, 82px);
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: space-between;
+
+    color: #ffffff;
+
+}
+
+
+/* ========================================
+   BRAND IDENTITY
+======================================== */
+
+.spi-login-identity {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    font-size: 12px;
+
+    font-weight: 750;
+
+    letter-spacing: 2.5px;
+
+}
+
+
+.spi-login-brand-dot {
+
+    width: 10px;
+
+    height: 10px;
+
+    border-radius: 50%;
+
+    background: #ef4049;
+
+    box-shadow:
+
+        0 0 0 5px rgba(239, 64, 73, 0.2);
+
+}
+
+
+.spi-login-branding {
+
+    margin-top: auto;
+
+    padding-top: 100px;
+
+    padding-bottom: 65px;
+
+}
+
+
+.spi-login-established {
+
+    font-size: 11px;
+
+    font-weight: 650;
+
+    letter-spacing: 3px;
+
+    margin-bottom: 22px;
+
+    color: rgba(255, 255, 255, 0.82);
+
+}
+
+
+.spi-login-branding h2 {
+
+    font-size: clamp(42px, 5.15vw, 90px);
+
+    font-weight: 800;
+
+    line-height: 1.12;
+
+    letter-spacing: -0.055em;
+
+    color: white;
+
+}
+
+
+.spi-login-text-mask {
+
+    display: block;
+
+    overflow: hidden;
+
+    padding-bottom: 0.08em;
+
+}
+
+
+.spi-login-text-mask > span {
+
+    display: block;
+
+    transform-origin: left bottom;
+
+}
+
+
+.spi-login-accent {
+
+    width: 74px;
+
+    height: 4px;
+
+    margin: 28px 0;
+
+    background: #ef4049;
+
+    border-radius: 10px;
+
+    transform-origin: left;
+
+}
+
+
+.spi-login-motto {
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    color: rgba(255, 255, 255, 0.9);
+
+}
+
+
+.spi-login-location {
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    color: rgba(255, 255, 255, 0.75);
+
+}
+
+
+/* ========================================
+   RIGHT LOGIN PANEL
+======================================== */
+
+.spi-login-panel {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 70px 48px 90px;
+
+    background: #ffffff;
+
+}
+
+
+.spi-login-form-wrapper {
+
+    width: 100%;
+
+    max-width: 410px;
+
+}
+
+
+/* ========================================
+   COMPANY LOGO
+======================================== */
+
+.spi-login-logo {
+
+    margin-bottom: 54px;
+
+}
+
+
+.spi-login-logo img {
+
+    width: auto;
+
+    height: auto;
+
+    max-width: 180px;
+
+    max-height: 76px;
+
+    object-fit: contain;
+
+    object-position: left center;
+
+}
+
+
+.spi-login-logo-fallback {
+
+    font-size: 42px;
+
+    font-weight: 800;
+
+    letter-spacing: -2px;
+
+    color: var(--spi-text);
+
+}
+
+
+.spi-login-logo-fallback span {
+
+    color: var(--spi-primary);
+
+}
+
+
+/* ========================================
+   HEADING
+======================================== */
+
+.spi-login-heading {
+
+    margin-bottom: 36px;
+
+}
+
+
+.spi-login-heading h1 {
+
+    font-size: clamp(30px, 3vw, 43px);
+
+    font-weight: 800;
+
+    letter-spacing: -1.8px;
+
+    line-height: 1.2;
+
+    color: var(--spi-text);
+
+}
+
+
+.spi-login-heading h1 span {
+
+    color: var(--spi-primary);
+
+}
+
+
+.spi-login-heading p {
+
+    margin-top: 12px;
+
+    font-size: 15px;
+
+    line-height: 1.6;
+
+    font-weight: 450;
+
+    color: #686e79;
+
+}
+
+
+/* ========================================
+   LOGIN FORM
+======================================== */
+
+.spi-login-form {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 23px;
+
+}
+
+
+.spi-login-field {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 9px;
+
+}
+
+
+.spi-login-field label {
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    color: var(--spi-text);
+
+}
+
+
+.spi-login-input {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    height: 56px;
+
+    padding: 0 16px;
+
+    border: 1.5px solid #e1e4e9;
+
+    border-radius: 12px;
+
+    background: #ffffff;
+
+    transition:
+
+        border-color 0.25s ease,
+
+        box-shadow 0.25s ease;
+
+}
+
+
+.spi-login-input > svg {
+
+    flex-shrink: 0;
+
+    color: #89909c;
+
+    transition: color 0.25s ease;
+
+}
+
+
+.spi-login-input:hover {
+
+    border-color: #c6cad2;
+
+}
+
+
+.spi-login-input:focus-within {
+
+    border-color: var(--spi-primary);
+
+    box-shadow:
+
+        0 0 0 4px rgba(217, 45, 53, 0.08);
+
+}
+
+
+.spi-login-input:focus-within > svg {
+
+    color: var(--spi-primary);
+
+}
+
+
+.spi-login-input input {
+
+    flex: 1;
+
+    min-width: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    border: none;
+
+    outline: none;
+
+    background: transparent;
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+    color: var(--spi-text);
+
+}
+
+
+.spi-login-input input::placeholder {
+
+    color: #9298a3;
+
+    font-weight: 400;
+
+}
+
+
+.spi-login-input input:focus-visible {
+
+    outline: none;
+
+}
+
+
+/* ========================================
+   PASSWORD VISIBILITY
+======================================== */
+
+.spi-login-eye {
+
+    display: grid;
+
+    place-items: center;
+
+    width: 32px;
+
+    height: 32px;
+
+    flex-shrink: 0;
+
+    background: transparent;
+
+    border: none;
+
+    border-radius: 6px;
+
+    color: #858c98;
+
+}
+
+
+.spi-login-eye:hover {
+
+    color: var(--spi-primary);
+
+    background: var(--spi-primary-soft);
+
+}
+
+
+/* ========================================
+   SUBMIT BUTTON
+======================================== */
+
+.spi-login-submit {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 12px;
+
+    width: 100%;
+
+    min-height: 56px;
+
+    margin-top: 5px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background: var(--spi-primary);
+
+    color: white;
+
+    font-size: 15px;
+
+    font-weight: 700;
+
+    overflow: hidden;
+
+    box-shadow:
+
+        0 8px 22px rgba(217, 45, 53, 0.18);
+
+    transition:
+
+        background 0.25s ease,
+
+        transform 0.25s ease,
+
+        box-shadow 0.25s ease;
+
+}
+
+
+.spi-login-submit:hover:not(:disabled) {
+
+    background: var(--spi-primary-hover);
+
+    transform: translateY(-2px);
+
+    box-shadow:
+
+        0 12px 28px rgba(217, 45, 53, 0.25);
+
+}
+
+
+.spi-login-submit:active:not(:disabled) {
+
+    transform: translateY(0);
+
+}
+
+
+.spi-login-submit svg {
+
+    transition: transform 0.3s ease;
+
+}
+
+
+.spi-login-submit:hover:not(:disabled) svg {
+
+    transform: translateX(5px);
+
+}
+
+
+.spi-login-spinner {
+
+    animation: spiLoginSpin 0.8s linear infinite;
+
+}
+
+
+@keyframes spiLoginSpin {
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+
+/* ========================================
+   ERROR MESSAGE
+======================================== */
+
+.spi-login-error {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 13px 15px;
+
+    background: #fff1f2;
+
+    color: #b4232c;
+
+    border: 1px solid #ffd3d7;
+
+    border-radius: 10px;
+
+    font-size: 13px;
+
+    font-weight: 500;
+
+    line-height: 1.6;
+
+}
+
+
+.spi-login-error svg {
+
+    flex-shrink: 0;
+
+    margin-top: 2px;
+
+}
+
+
+/* ========================================
+   SECURITY AND FOOTER
+======================================== */
+
+.spi-login-security {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    margin-top: 28px;
+
+    color: #727986;
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+}
+
+
+.spi-login-footer {
+
+    position: absolute;
+
+    bottom: 28px;
+
+    left: 20px;
+
+    right: 20px;
+
+    text-align: center;
+
+    font-size: 12px;
+
+    color: #777e8a;
+
+}
+
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 1100px) {
+
+    .spi-login {
+
+        grid-template-columns: 48% 52%;
+
+    }
+
+
+    .spi-login-visual-content {
+
+        padding: 38px;
+
+    }
+
+
+    .spi-login-branding h2 {
+
+        font-size: clamp(36px, 5vw, 58px);
+
+    }
+
+
+    .spi-login-panel {
+
+        padding: 65px 36px 85px;
+
+    }
+
+}
+
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 780px) {
+
+    .spi-login {
+
+        grid-template-columns: 1fr;
+
+        grid-template-rows: auto 1fr;
+
+    }
+
+
+    .spi-login-visual {
+
+        min-height: 230px;
+
+    }
+
+
+    .spi-login-visual-content {
+
+        padding: 26px;
+
+    }
+
+
+    .spi-login-branding {
+
+        padding-top: 32px;
+
+        padding-bottom: 0;
+
+    }
+
+
+    .spi-login-branding h2 {
+
+        font-size: clamp(32px, 8vw, 45px);
+
+    }
+
+
+    .spi-login-identity {
+
+        font-size: 10px;
+
+        letter-spacing: 1.5px;
+
+    }
+
+
+    .spi-login-established,
+
+    .spi-login-location {
+
+        display: none;
+
+    }
+
+
+    .spi-login-accent {
+
+        width: 45px;
+
+        height: 3px;
+
+        margin: 15px 0;
+
+    }
+
+
+    .spi-login-motto {
+
+        font-size: 10px;
+
+    }
+
+
+    .spi-login-panel {
+
+        align-items: flex-start;
+
+        padding: 36px 26px 80px;
+
+    }
+
+
+    .spi-login-form-wrapper {
+
+        max-width: 460px;
+
+    }
+
+
+    .spi-login-logo {
+
+        margin-bottom: 28px;
+
+    }
+
+
+    .spi-login-logo img {
+
+        max-width: 140px;
+
+        max-height: 55px;
+
+    }
+
+
+    .spi-login-heading {
+
+        margin-bottom: 28px;
+
+    }
+
+
+    .spi-login-heading h1 {
+
+        font-size: 32px;
+
+    }
+
+
+    .spi-login-heading p {
+
+        font-size: 14px;
+
+    }
+
+
+    .spi-login-input input {
+
+        font-size: 16px;
+
+    }
+
+
+    .spi-login-form {
+
+        gap: 20px;
+
+    }
+
+
+    .spi-login-footer {
+
+        bottom: 22px;
+
+    }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .spi-login-background {
+
+        animation: none;
+
+    }
+
+}
