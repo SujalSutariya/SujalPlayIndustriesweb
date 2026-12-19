@@ -48,6 +48,8 @@ import {
 
 } from "../../controllers/audit.controller.js";
 
+import mediaRoutes from "./media.routes.js";
+
 const router = Router();
 
 
@@ -120,7 +122,7 @@ router.get(
 
 // router.use("/categories", categoryRoutes);
 
-// router.use("/media", mediaRoutes);
+router.use("/media", mediaRoutes);
 
 // router.use("/enquiries", enquiryRoutes);
 

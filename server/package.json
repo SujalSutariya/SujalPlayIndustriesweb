@@ -36,7 +36,9 @@
     "test:admin-permissions": "node scripts/test-admin-permissions.js",
     "test:admin-audit": "node scripts/test-admin-audit.js",
     "test:admin-roles": "node scripts/test-admin-roles.js",
-    "test:storage": "node scripts/test-storage.js"
+    "test:storage": "node scripts/test-storage.js",
+    "test:media-processing": "node scripts/test-media-processing.js",
+    "test:media-upload": "node scripts/test-media-upload.js"
   },
   "keywords": [],
   "author": "",
@@ -52,7 +54,10 @@
     "express": "5.3.0",
     "express-rate-limit": "^8.7.6",
     "helmet": "9.0.0",
+    "multer": "^2.5.0",
+    "pdf-lib": "^1.17.1",
     "pg": "8.23.1",
+    "sharp": "^0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
