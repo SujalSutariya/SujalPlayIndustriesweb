@@ -54,6 +54,22 @@ import {
 
 } from "../../controllers/media.controller.js";
 
+import {
+
+    getMediaUsageController,
+
+    archiveMediaController
+
+} from "../../controllers/mediaManagement.controller.js";
+
+import {
+
+    publishMediaController,
+
+    replaceMediaController
+
+} from "../../controllers/mediaPublishing.controller.js";
+
 
 const router = Router();
 
@@ -152,5 +168,86 @@ router.patch(
 
 );
 
+// ========================================
+// PUBLISH PRIVATE MEDIA
+// ========================================
+
+router.post(
+
+    "/:id/publish",
+
+    requirePermission(
+
+        PERMISSIONS.MEDIA_MANAGE
+
+    ),
+
+    requireAdminJSON,
+
+    publishMediaController
+
+);
+
+
+// ========================================
+// REPLACE PUBLISHED MEDIA
+// ========================================
+
+router.post(
+
+    "/:id/replace",
+
+    requirePermission(
+
+        PERMISSIONS.MEDIA_MANAGE
+
+    ),
+
+    requireAdminJSON,
+
+    replaceMediaController
+
+);
+
+
 
 export default router;
+
+// ========================================
+// CHECK MEDIA USAGE
+// ========================================
+
+router.get(
+
+    "/:id/usage",
+
+    requirePermission(
+
+        PERMISSIONS.MEDIA_VIEW
+
+    ),
+
+    getMediaUsageController
+
+);
+
+
+// ========================================
+// ARCHIVE UNUSED MEDIA
+// ========================================
+
+router.post(
+
+    "/:id/archive",
+
+    requirePermission(
+
+        PERMISSIONS.MEDIA_MANAGE
+
+    ),
+
+    requireAdminJSON,
+
+    archiveMediaController
+
+);

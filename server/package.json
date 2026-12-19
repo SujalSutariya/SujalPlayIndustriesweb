@@ -38,7 +38,10 @@
     "test:admin-roles": "node scripts/test-admin-roles.js",
     "test:storage": "node scripts/test-storage.js",
     "test:media-processing": "node scripts/test-media-processing.js",
-    "test:media-upload": "node scripts/test-media-upload.js"
+    "test:media-upload": "node scripts/test-media-upload.js",
+    "test:media-publishing": "node scripts/test-media-publishing.js",
+    "test:media-integrity": "node scripts/test-media-integrity.js",
+    "test:media-core": "npm run test:storage && npm run test:media-processing && npm run test:media-integrity"
   },
   "keywords": [],
   "author": "",

@@ -1036,6 +1036,176 @@ async function main() {
 
         // TEST 11
 
+
+
+        // ========================================
+        // TEST 18 — MEDIA USAGE
+        // ========================================
+
+        await runTest(
+
+            "Media usage retrieved successfully",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    `/media/${uploadedMediaId}/usage`
+
+                );
+
+
+                assert.equal(response.status, 200);
+
+
+                const data = await response.json();
+
+
+                assert.equal(data.success, true);
+
+                assert.equal(data.data.totalReferences, 0);
+
+                assert.equal(data.data.isInUse, false);
+
+                assert.equal(data.data.canArchive, true);
+
+            }
+
+        );
+
+
+        // ========================================
+        // TEST 19 — INVALID MEDIA USAGE ID
+        // ========================================
+
+        await runTest(
+
+            "Invalid media usage ID rejected",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    "/media/invalid-id/usage"
+
+                );
+
+
+                assert.equal(response.status, 400);
+
+            }
+
+        );
+
+
+        // ========================================
+        // TEST 20 — ARCHIVE UNUSED MEDIA
+        // ========================================
+
+        await runTest(
+
+            "Unused media archived successfully",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    `/media/${uploadedMediaId}/archive`,
+
+                    "POST",
+
+                    {}
+
+                );
+
+
+                const data = await response.json();
+
+
+                if (response.status !== 200) {
+
+                    throw new Error(
+
+                        `Archive failed: ${response.status} - ${data.code}`
+
+                    );
+
+                }
+
+
+                assert.equal(data.success, true);
+
+                assert.ok(data.data.media.deletedAt);
+
+            }
+
+        );
+
+
+        // ========================================
+        // TEST 21 — ARCHIVED MEDIA HIDDEN
+        // ========================================
+
+        await runTest(
+
+            "Archived media hidden from active library",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    `/media/${uploadedMediaId}`
+
+                );
+
+
+                assert.equal(response.status, 404);
+
+
+                const data = await response.json();
+
+
+                assert.equal(
+
+                    data.code,
+
+                    "MEDIA_NOT_FOUND"
+
+                );
+
+            }
+
+        );
+
+
+        // ========================================
+        // TEST 22 — DUPLICATE ARCHIVE REJECTED
+        // ========================================
+
+        await runTest(
+
+            "Duplicate archive rejected",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    `/media/${uploadedMediaId}/archive`,
+
+                    "POST",
+
+                    {}
+
+                );
+
+
+                assert.equal(response.status, 404);
+
+            }
+
+        );
+
+
         await runTest(
 
             "Temporary media archived and file removed",
@@ -1088,7 +1258,7 @@ async function main() {
 
         console.log("FAILED: 0");
 
-        console.log("TOTAL: 19");
+        console.log("TOTAL: 24");
 
         console.log("========================================");
 
