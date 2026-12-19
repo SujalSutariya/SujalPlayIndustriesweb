@@ -35,7 +35,8 @@
     "test:admin-session": "node scripts/test-admin-session.js",
     "test:admin-permissions": "node scripts/test-admin-permissions.js",
     "test:admin-audit": "node scripts/test-admin-audit.js",
-    "test:admin-roles": "node scripts/test-admin-roles.js"
+    "test:admin-roles": "node scripts/test-admin-roles.js",
+    "test:storage": "node scripts/test-storage.js"
   },
   "keywords": [],
   "author": "",
