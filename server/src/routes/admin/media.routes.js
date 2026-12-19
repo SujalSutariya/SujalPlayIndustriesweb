@@ -17,6 +17,13 @@ import {
 
 import {
 
+    requireAdminJSON
+
+} from "../../middleware/adminAuthSecurity.js";
+
+
+import {
+
     mediaUploadRateLimiter,
 
     requireMediaMultipart,
@@ -35,11 +42,24 @@ import {
 } from "../../controllers/mediaUpload.controller.js";
 
 
+import {
+
+    getMediaLibraryController,
+
+    getMediaDetailsController,
+
+    getMediaPreviewController,
+
+    updateMediaController
+
+} from "../../controllers/media.controller.js";
+
+
 const router = Router();
 
 
 // ========================================
-// PROTECTED MEDIA UPLOAD
+// MEDIA UPLOAD
 // ========================================
 
 router.post(
@@ -59,6 +79,76 @@ router.post(
     uploadSingleMedia,
 
     uploadAdminMediaController
+
+);
+
+
+// ========================================
+// MEDIA LIBRARY
+// ========================================
+
+router.get(
+
+    "/",
+
+    requirePermission(
+        PERMISSIONS.MEDIA_VIEW
+    ),
+
+    getMediaLibraryController
+
+);
+
+
+// ========================================
+// MEDIA PREVIEW
+// ========================================
+
+router.get(
+
+    "/:id/preview",
+
+    requirePermission(
+        PERMISSIONS.MEDIA_VIEW
+    ),
+
+    getMediaPreviewController
+
+);
+
+
+// ========================================
+// MEDIA DETAILS
+// ========================================
+
+router.get(
+
+    "/:id",
+
+    requirePermission(
+        PERMISSIONS.MEDIA_VIEW
+    ),
+
+    getMediaDetailsController
+
+);
+
+
+// ========================================
+// UPDATE MEDIA INFORMATION
+// ========================================
+
+router.patch(
+
+    "/:id",
+
+    requirePermission(
+        PERMISSIONS.MEDIA_MANAGE
+    ),
+
+    requireAdminJSON,
+
+    updateMediaController
 
 );
 

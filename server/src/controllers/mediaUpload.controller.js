@@ -23,8 +23,15 @@ import {
 } from "../config/storage.config.js";
 
 
+import {
+
+    createMediaRecord
+
+} from "../repositories/media.repository.js";
+
+
 // ========================================
-// UPLOAD ADMIN MEDIA
+// UPLOAD AND REGISTER MEDIA
 // ========================================
 
 export async function uploadAdminMediaController(
@@ -46,7 +53,7 @@ export async function uploadAdminMediaController(
 
     try {
 
-        // 1. Validate media folder.
+        // 1. Validate submitted folder.
 
         const validated =
 
@@ -59,9 +66,10 @@ export async function uploadAdminMediaController(
 
                 success: false,
 
-                message: "A valid media folder is required.",
-
                 code: "INVALID_MEDIA_FOLDER",
+
+                message:
+                    "A valid media folder is required.",
 
                 requestId
 
@@ -78,9 +86,10 @@ export async function uploadAdminMediaController(
 
                 success: false,
 
-                message: "Please select a media file.",
-
                 code: "FILE_REQUIRED",
+
+                message:
+                    "Please select a media file.",
 
                 requestId
 
@@ -89,13 +98,14 @@ export async function uploadAdminMediaController(
         }
 
 
-        // 3. Apply image-specific size restriction.
+        // 3. Validate image size.
 
         if (
 
             isAllowedImageType(req.file.mimetype) &&
 
-            req.file.size > STORAGE_LIMITS.MAX_IMAGE_SIZE
+            req.file.size >
+                STORAGE_LIMITS.MAX_IMAGE_SIZE
 
         ) {
 
@@ -103,9 +113,10 @@ export async function uploadAdminMediaController(
 
                 success: false,
 
-                message: "Image must not exceed 5 MB.",
-
                 code: "IMAGE_TOO_LARGE",
+
+                message:
+                    "Image must not exceed 5 MB.",
 
                 requestId
 
@@ -114,9 +125,9 @@ export async function uploadAdminMediaController(
         }
 
 
-        // 4. Process and upload media.
+        // 4. Process and upload the private draft.
 
-        const media = await uploadAdminMedia({
+        const uploaded = await uploadAdminMedia({
 
             file: req.file,
 
@@ -125,28 +136,98 @@ export async function uploadAdminMediaController(
         });
 
 
-        // 5. Prevent caching of signed preview URLs.
+        // 5. Register media and audit record.
+
+        let media;
+
+
+        try {
+
+            media = await createMediaRecord({
+
+                media: uploaded,
+
+                admin: req.admin,
+
+                requestId
+
+            });
+
+        } catch (error) {
+
+            // The database transaction may have committed
+            // before the connection failed. Preserve the
+            // private object for later reconciliation.
+
+            console.error(
+
+                "[MEDIA] Database registration failed.",
+
+                {
+
+                    requestId,
+
+                    storagePath: uploaded.storagePath,
+
+                    errorCode:
+                        error?.code ?? "UNKNOWN"
+
+                }
+
+            );
+
+
+            return res.status(503).json({
+
+                success: false,
+
+                code: "MEDIA_REGISTRATION_FAILED",
+
+                message:
+                    "Media registration could not be confirmed.",
+
+                requestId
+
+            });
+
+        }
+
+
+        // 6. Return the registered media.
 
         res.setHeader(
-
             "Cache-Control",
-
             "no-store"
-
         );
 
-
-        // 6. Return uploaded media details.
 
         return res.status(201).json({
 
             success: true,
 
-            message: "Media uploaded successfully.",
+            message:
+                "Media uploaded and registered successfully.",
 
             data: {
 
-                media
+                media: {
+
+                    ...media,
+
+                    previewUrl: uploaded.previewUrl,
+
+                    previewExpiresInSeconds:
+                        uploaded.previewExpiresInSeconds,
+
+                    originalSizeBytes:
+                        uploaded.originalSizeBytes,
+
+                    compressionPercentage:
+                        uploaded.compressionPercentage,
+
+                    pageCount: uploaded.pageCount
+
+                }
 
             },
 
@@ -163,9 +244,9 @@ export async function uploadAdminMediaController(
 
                 success: false,
 
-                message: error.message,
-
                 code: error.code,
+
+                message: error.message,
 
                 requestId
 

@@ -16,6 +16,8 @@ import {
 
 } from "../src/config/storage.config.js";
 
+import { prisma } from "../src/config/database.js";
+
 
 // ========================================
 // TEST CONFIGURATION
@@ -39,6 +41,8 @@ delete process.env.SPI_TEST_ADMIN_PASSWORD;
 const cookies = new Map();
 
 let uploadedPath = null;
+
+let uploadedMediaId = null;
 
 let passed = 0;
 
@@ -237,7 +241,89 @@ async function runTest(name, callback) {
 
 }
 
+async function cleanupUploadedMedia() {
 
+    if (!uploadedMediaId || !uploadedPath) {
+
+        return;
+
+    }
+
+
+    const record = await prisma.media.findFirst({
+
+        where: {
+
+            id: uploadedMediaId,
+
+            storagePath: uploadedPath,
+
+            originalName: "spi-test-product.jpg",
+
+            bucket: STORAGE_BUCKETS.DRAFTS,
+
+            isPublic: false
+
+        },
+
+        select: {
+
+            id: true,
+
+            deletedAt: true
+
+        }
+
+    });
+
+
+    if (!record) {
+
+        throw new Error(
+            "Temporary media record could not be verified."
+        );
+
+    }
+
+
+    if (!record.deletedAt) {
+
+        const result = await prisma.media.updateMany({
+
+            where: {
+
+                id: record.id,
+
+                storagePath: uploadedPath,
+
+                isPublic: false,
+
+                deletedAt: null
+
+            },
+
+            data: {
+
+                deletedAt: new Date()
+
+            }
+
+        });
+
+
+        assert.equal(result.count, 1);
+
+    }
+
+
+    await removeDraftFile(uploadedPath);
+
+
+    uploadedMediaId = null;
+
+    uploadedPath = null;
+
+}
 // ========================================
 // MAIN TESTS
 // ========================================
@@ -618,6 +704,16 @@ async function main() {
 
                 uploadedPath = media.storagePath;
 
+                uploadedMediaId = media.id;
+
+                assert.ok(uploadedMediaId);
+
+                assert.ok(media.uploadedById);
+
+                assert.equal(typeof media.sizeBytes, "string");
+
+                assert.ok(BigInt(media.sizeBytes) > 0n);
+
 
                 assert.equal(result.success, true);
 
@@ -683,24 +779,273 @@ async function main() {
             }
         );
 
+        // MEDIA LIBRARY TEST 1
+
+        await runTest(
+
+            "Media library retrieved",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    "/media?page=1&limit=24"
+
+                );
+
+
+                assert.equal(response.status, 200);
+
+
+                const data = await response.json();
+
+
+                assert.ok(
+
+                    Array.isArray(data.data.records)
+
+                );
+
+
+                assert.ok(
+
+                    data.data.pagination.total >= 1
+
+                );
+
+            }
+
+        );
+
+
+        // MEDIA LIBRARY TEST 2
+
+        await runTest(
+
+            "Uploaded media details retrieved",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    `/media/${uploadedMediaId}`
+
+                );
+
+
+                assert.equal(response.status, 200);
+
+
+                const data = await response.json();
+
+
+                assert.equal(
+
+                    data.data.media.id,
+
+                    uploadedMediaId
+
+                );
+
+
+                assert.equal(
+
+                    data.data.media.originalName,
+
+                    "spi-test-product.jpg"
+
+                );
+
+            }
+
+        );
+
+
+        // MEDIA LIBRARY TEST 3
+
+        await runTest(
+
+            "Media search verified",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    "/media?search=spi-test-product"
+
+                );
+
+
+                assert.equal(response.status, 200);
+
+
+                const data = await response.json();
+
+
+                assert.ok(
+
+                    data.data.records.some(
+
+                        record => record.id === uploadedMediaId
+
+                    )
+
+                );
+
+            }
+
+        );
+
+
+        // MEDIA LIBRARY TEST 4
+
+        await runTest(
+
+            "Media metadata updated",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    `/media/${uploadedMediaId}`,
+
+                    "PATCH",
+
+                    {
+
+                        title: "SPI Test Playground",
+
+                        altText:
+                            "Temporary playground equipment test image"
+
+                    }
+
+                );
+
+
+                assert.equal(response.status, 200);
+
+
+                const data = await response.json();
+
+
+                assert.equal(
+
+                    data.data.media.title,
+
+                    "SPI Test Playground"
+
+                );
+
+            }
+
+        );
+
+
+        // MEDIA LIBRARY TEST 5
+
+        await runTest(
+
+            "Unauthorized metadata modification rejected",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    `/media/${uploadedMediaId}`,
+
+                    "PATCH",
+
+                    {
+
+                        isPublic: true,
+
+                        bucket: "invalid"
+
+                    }
+
+                );
+
+
+                assert.equal(response.status, 400);
+
+            }
+
+        );
+
+
+        // MEDIA LIBRARY TEST 6
+
+        await runTest(
+
+            "Private media preview generated",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    `/media/${uploadedMediaId}/preview`
+
+                );
+
+
+                assert.equal(response.status, 200);
+
+
+                const data = await response.json();
+
+
+                assert.ok(data.data.url);
+
+                assert.equal(
+
+                    data.data.expiresInSeconds,
+
+                    300
+
+                );
+
+            }
+
+        );
+
+
+        // MEDIA LIBRARY TEST 7
+
+        await runTest(
+
+            "Invalid pagination rejected",
+
+            async () => {
+
+                const response = await mediaRequest(
+
+                    "/media?page=0&limit=5000"
+
+                );
+
+
+                assert.equal(response.status, 400);
+
+            }
+
+        );
+
+
+        // TEST 11
 
         // TEST 11
 
         await runTest(
-            "Temporary uploaded image removed",
+
+            "Temporary media archived and file removed",
+
             async () => {
 
-                assert.ok(uploadedPath);
-
-
-                await removeDraftFile(
-                    uploadedPath
-                );
-
-
-                uploadedPath = null;
+                await cleanupUploadedMedia();
 
             }
+
         );
 
 
@@ -743,7 +1088,7 @@ async function main() {
 
         console.log("FAILED: 0");
 
-        console.log("TOTAL: 12");
+        console.log("TOTAL: 19");
 
         console.log("========================================");
 
@@ -752,16 +1097,16 @@ async function main() {
 
     } finally {
 
-        if (uploadedPath) {
+        if (uploadedMediaId && uploadedPath) {
 
             try {
 
-                await removeDraftFile(uploadedPath);
+                await cleanupUploadedMedia();
 
             } catch {
 
                 console.warn(
-                    "Temporary file cleanup could not be confirmed."
+                    "Temporary media cleanup could not be confirmed."
                 );
 
             }
@@ -808,14 +1153,92 @@ async function main() {
 }
 
 
-main().catch(error => {
+main()
 
-    console.error("\nMEDIA UPLOAD TEST FAILED");
+    .catch(error => {
 
-    console.error(error.message);
+        console.error("\nMEDIA UPLOAD TEST FAILED");
 
-    console.error(`Tests passed before failure: ${passed}`);
+        console.error(error.message);
 
-    process.exitCode = 1;
+        console.error(
+            `Tests passed before failure: ${passed}`
+        );
 
-});
+        process.exitCode = 1;
+
+    })
+
+    .finally(async () => {
+
+        await prisma.$disconnect();
+
+    });
+
+async function mediaRequest(
+
+    path,
+
+    method = "GET",
+
+    body = null
+
+) {
+
+    const headers = {
+
+        Origin: ADMIN_ORIGIN,
+
+        Cookie: Array.from(
+
+            cookies.entries()
+
+        )
+
+            .map(
+
+                ([name, value]) =>
+                    `${name}=${value}`
+
+            )
+
+            .join("; ")
+
+    };
+
+
+    if (body !== null) {
+
+        headers["Content-Type"] =
+            "application/json";
+
+    }
+
+
+    return fetch(
+
+        `${BASE_URL}${path}`,
+
+        {
+
+            method,
+
+            headers,
+
+            ...(body !== null
+
+                ? {
+                    body: JSON.stringify(body)
+                }
+
+                : {}
+
+            ),
+
+            signal: AbortSignal.timeout(30000)
+
+        }
+
+    );
+
+}
