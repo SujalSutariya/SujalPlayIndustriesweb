@@ -1,0 +1,292 @@
+.spi-setup {
+
+    min-height: 100vh;
+
+    display: grid;
+
+    place-items: center;
+
+    padding: 24px;
+
+    background:
+
+        radial-gradient(
+
+            circle at 15% 15%,
+
+            rgba(217, 45, 53, 0.12),
+
+            transparent 32%
+
+        ),
+
+        #17191E;
+
+}
+
+
+.spi-setup-card {
+
+    width: min(100%, 460px);
+
+    padding: 40px;
+
+    background: white;
+
+    border-radius: 24px;
+
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.25);
+
+}
+
+
+.spi-setup-brand {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 42px;
+
+    color: var(--spi-primary);
+
+}
+
+
+.spi-setup-logo {
+
+    font-size: 32px;
+
+    font-weight: 850;
+
+    letter-spacing: -1.5px;
+
+    color: var(--spi-text);
+
+}
+
+
+.spi-setup-logo span {
+
+    color: var(--spi-primary);
+
+}
+
+
+.spi-setup-company {
+
+    font-size: 11px;
+
+    font-weight: 750;
+
+    letter-spacing: 2px;
+
+    color: var(--spi-text-secondary);
+
+    margin-bottom: 15px;
+
+}
+
+
+.spi-setup-content h1 {
+
+    font-size: clamp(36px, 5vw, 49px);
+
+    line-height: 1.1;
+
+    font-weight: 800;
+
+    letter-spacing: -2px;
+
+}
+
+
+.spi-setup-content h1 span {
+
+    color: var(--spi-primary);
+
+}
+
+
+.spi-setup-description {
+
+    margin-top: 16px;
+
+    font-size: 14px;
+
+    line-height: 1.7;
+
+    color: var(--spi-text-secondary);
+
+}
+
+
+.spi-setup-server {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+
+    padding: 17px;
+
+    margin: 28px 0 18px;
+
+    background: var(--spi-background);
+
+    border: 1px solid var(--spi-border);
+
+    border-radius: 12px;
+
+}
+
+
+.spi-setup-server svg {
+
+    flex-shrink: 0;
+
+    color: var(--spi-text-secondary);
+
+}
+
+
+.spi-setup-server strong {
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+}
+
+
+.spi-setup-server p {
+
+    margin-top: 5px;
+
+    font-size: 11px;
+
+    overflow-wrap: anywhere;
+
+    color: var(--spi-text-secondary);
+
+}
+
+
+.spi-setup-button {
+
+    width: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    background: var(--spi-primary);
+
+    border: none;
+
+    border-radius: 12px;
+
+    padding: 16px 20px;
+
+    color: white;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+}
+
+
+.spi-setup-button:hover {
+
+    background: var(--spi-primary-hover);
+
+}
+
+
+.spi-setup-message {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 13px;
+
+    margin-top: 16px;
+
+    border-radius: 10px;
+
+    font-size: 12px;
+
+    line-height: 1.5;
+
+    font-weight: 600;
+
+}
+
+
+.spi-setup-message svg {
+
+    flex-shrink: 0;
+
+}
+
+
+.spi-setup-message.success {
+
+    background: var(--spi-success-bg);
+
+    color: var(--spi-success);
+
+}
+
+
+.spi-setup-message.error {
+
+    background: var(--spi-danger-bg);
+
+    color: var(--spi-danger);
+
+}
+
+
+.spi-setup-spin {
+
+    animation: spiSetupSpin 0.8s linear infinite;
+
+}
+
+
+@keyframes spiSetupSpin {
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+
+@media (max-width: 500px) {
+
+    .spi-setup-card {
+
+        padding: 28px;
+
+    }
+
+    .spi-setup {
+
+        padding: 16px;
+
+    }
+
+}

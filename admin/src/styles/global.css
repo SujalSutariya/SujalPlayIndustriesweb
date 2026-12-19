@@ -1,0 +1,194 @@
+@import "./variables.css";
+
+
+*,
+*::before,
+*::after {
+
+    box-sizing: border-box;
+
+}
+
+
+html {
+
+    font-size: 16px;
+
+    min-height: 100%;
+
+}
+
+
+body {
+
+    margin: 0;
+
+    padding: 0;
+
+    min-height: 100vh;
+
+    font-family: var(--spi-font);
+
+    background: var(--spi-background);
+
+    color: var(--spi-text);
+
+    -webkit-font-smoothing: antialiased;
+
+    -moz-osx-font-smoothing: grayscale;
+
+}
+
+
+#root {
+
+    min-height: 100vh;
+
+}
+
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+
+    margin: 0;
+
+}
+
+
+a {
+
+    color: inherit;
+
+    text-decoration: none;
+
+}
+
+
+button,
+input,
+textarea,
+select {
+
+    font: inherit;
+
+}
+
+
+button {
+
+    cursor: pointer;
+
+}
+
+
+button:disabled {
+
+    cursor: not-allowed;
+
+    opacity: 0.6;
+
+}
+
+
+img {
+
+    display: block;
+
+    max-width: 100%;
+
+}
+
+
+button,
+a,
+input,
+textarea,
+select {
+
+    transition:
+
+        background-color var(--spi-transition),
+
+        border-color var(--spi-transition),
+
+        color var(--spi-transition),
+
+        box-shadow var(--spi-transition);
+
+}
+
+
+:focus-visible {
+
+    outline: 3px solid var(--spi-primary);
+
+    outline-offset: 3px;
+
+}
+
+
+::selection {
+
+    background: var(--spi-primary);
+
+    color: white;
+
+}
+
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+
+    width: 7px;
+
+    height: 7px;
+
+}
+
+
+::-webkit-scrollbar-track {
+
+    background: transparent;
+
+}
+
+
+::-webkit-scrollbar-thumb {
+
+    background: #CDD1D8;
+
+    border-radius: 20px;
+
+}
+
+
+::-webkit-scrollbar-thumb:hover {
+
+    background: #A4AAB5;
+
+}
+
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        animation-duration: 0.01ms !important;
+
+        transition-duration: 0.01ms !important;
+
+        scroll-behavior: auto !important;
+
+    }
+
+}

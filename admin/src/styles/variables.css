@@ -1,0 +1,80 @@
+:root {
+
+    /* BRAND COLORS */
+
+    --spi-primary: #D92D35;
+    --spi-primary-hover: #B91F29;
+    --spi-primary-soft: #FFF0F1;
+
+    /* SIDEBAR */
+
+    --spi-sidebar: #191B20;
+    --spi-sidebar-hover: #282B32;
+    --spi-sidebar-text: #ADB2BD;
+
+    /* BACKGROUNDS */
+
+    --spi-background: #F5F6F8;
+    --spi-surface: #FFFFFF;
+
+    /* TYPOGRAPHY */
+
+    --spi-text: #20232A;
+    --spi-text-secondary: #737985;
+    --spi-text-muted: #949AA5;
+
+    /* BORDERS */
+
+    --spi-border: #E5E7EB;
+    --spi-border-light: #F0F1F3;
+
+    /* STATUS COLORS */
+
+    --spi-success: #15803D;
+    --spi-success-bg: #DCFCE7;
+
+    --spi-danger: #DC2626;
+    --spi-danger-bg: #FEE2E2;
+
+    --spi-warning: #D97706;
+    --spi-warning-bg: #FEF3C7;
+
+    --spi-info: #2563EB;
+    --spi-info-bg: #DBEAFE;
+
+    /* FONT */
+
+    --spi-font:
+        "Plus Jakarta Sans Variable",
+        sans-serif;
+
+    /* LAYOUT */
+
+    --spi-sidebar-width: 260px;
+    --spi-sidebar-collapsed: 80px;
+    --spi-header-height: 76px;
+
+    /* BORDER RADIUS */
+
+    --spi-radius-sm: 8px;
+    --spi-radius-md: 12px;
+    --spi-radius-lg: 18px;
+    --spi-radius-xl: 24px;
+
+    /* SHADOWS */
+
+    --spi-shadow-sm:
+        0 2px 5px rgba(0, 0, 0, 0.04);
+
+    --spi-shadow-md:
+        0 8px 24px rgba(0, 0, 0, 0.06);
+
+    --spi-shadow-lg:
+        0 20px 50px rgba(0, 0, 0, 0.10);
+
+    /* TRANSITIONS */
+
+    --spi-transition:
+        0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+}
