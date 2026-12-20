@@ -65,7 +65,7 @@ export const aboutData = {
             number: "02",
             title: "Our Manufacturing Facility",
             subtitle: "Where ideas become reality.",
-            image: asset("factory-interior.webp"),
+            image: asset("slide.png"),
             description:
                 "Our in-house manufacturing facility is supported by skilled professionals, modern machinery and organized production units."
         }
@@ -130,7 +130,7 @@ export const aboutData = {
             {
                 number: "03",
                 title: "Surface Finishing",
-                image: asset("finishing.webp"),
+                image: asset("slide.png"),
                 description:
                     "Quality finishing and PU colour coating for a refined product appearance."
             },

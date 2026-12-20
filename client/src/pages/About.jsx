@@ -294,7 +294,7 @@ function CompanyIntroduction() {
 
             <AboutImage
               src={
-                aboutData.facilities[1].image
+                aboutData.facilities[1]?.image || aboutData.facilities[0]?.image
               }
               alt="Our manufacturing facility"
               Icon={Factory}
@@ -1094,6 +1094,7 @@ export default function About() {
         <CompanyPhilosophy />
 
         <div className="spi-home sh-home spa-clientele-wrapper">
+          {aboutData.certificates?.length>0&&<section className="spa-wrap spi-cert"><h2>Our certifications</h2><div>{aboutData.certificates.map(c=><article key={c.id}><span>SPI / CERTIFICATION</span><h3>{c.name}</h3><strong>{c.issuer}</strong><p>{c.scope}</p></article>)}</div></section>}
           <Clientele />
         </div>
 

@@ -1,3 +1,6 @@
+import PhotoGallery from "../live/PhotoGallery";
+import Share from "../live/Share";
+import {useDetail} from "../live/useDetail";
 
 import { useState, useEffect } from "react";
 import {
@@ -53,234 +56,6 @@ import "./ProductDetails.css";
 
 /* =========================================
    IMAGE GALLERY
-========================================= */
-
-function ProductGallery({ images, name }) {
-
-    const [active, setActive] = useState(0);
-    const [zoom, setZoom] = useState(false);
-
-    const changeImage = (direction) => {
-
-        setActive((current) =>
-            (current + direction + images.length)
-            % images.length
-        );
-    };
-
-    useEffect(() => {
-
-        if (!zoom) return;
-
-        const previousOverflow =
-            document.body.style.overflow;
-
-        document.body.style.overflow = "hidden";
-
-        const handleKey = (event) => {
-
-            if (event.key === "Escape") {
-                setZoom(false);
-            }
-
-            if (event.key === "ArrowRight") {
-                setActive((current) =>
-                    (current + 1) % images.length
-                );
-            }
-
-            if (event.key === "ArrowLeft") {
-                setActive((current) =>
-                    (current - 1 + images.length)
-                    % images.length
-                );
-            }
-        };
-
-        window.addEventListener("keydown", handleKey);
-
-        return () => {
-
-            document.body.style.overflow =
-                previousOverflow;
-
-            window.removeEventListener(
-                "keydown",
-                handleKey
-            );
-        };
-
-    }, [zoom, images.length]);
-
-    if (!images.length) {
-
-        return (
-            <div className="spd-gallery-empty">
-                <Package size={65} strokeWidth={1} />
-                <p>Product image unavailable</p>
-            </div>
-        );
-    }
-
-    return (
-        <div className="spd-gallery">
-
-            <div className="spd-main-image">
-
-                <span className="spd-image-label">
-                    SPI / PRODUCT COLLECTION
-                </span>
-
-                <button
-                    type="button"
-                    className="spd-image-preview"
-                    onClick={() => setZoom(true)}
-                    aria-label="Enlarge product image"
-                >
-                    <img
-                        src={images[active]}
-                        alt={`${name} - view ${active + 1}`}
-                    />
-                </button>
-
-                {images.length > 1 && (
-                    <>
-                        <button
-                            className="spd-gallery-arrow is-prev"
-                            type="button"
-                            aria-label="Previous image"
-                            onClick={() => changeImage(-1)}
-                        >
-                            <ChevronLeft size={22} />
-                        </button>
-
-                        <button
-                            className="spd-gallery-arrow is-next"
-                            type="button"
-                            aria-label="Next image"
-                            onClick={() => changeImage(1)}
-                        >
-                            <ChevronRight size={22} />
-                        </button>
-                    </>
-                )}
-
-                <div className="spd-gallery-bottom">
-
-                    <span>
-                        {String(active + 1).padStart(2, "0")}
-                        {" / "}
-                        {String(images.length).padStart(2, "0")}
-                    </span>
-
-                    <button
-                        type="button"
-                        onClick={() => setZoom(true)}
-                        aria-label="View full-size photograph"
-                    >
-                        <Maximize2 size={20} />
-                    </button>
-
-                </div>
-
-            </div>
-
-            {images.length > 1 && (
-
-                <div className="spd-thumbnails">
-
-                    {images.map((image, index) => (
-
-                        <button
-                            key={`${image}-${index}`}
-                            type="button"
-                            aria-label={`View image ${index + 1}`}
-                            aria-pressed={active === index}
-                            className={
-                                active === index
-                                    ? "is-active"
-                                    : ""
-                            }
-                            onClick={() => setActive(index)}
-                        >
-                            <img
-                                src={image}
-                                alt={`${name} thumbnail ${index + 1}`}
-                                loading="lazy"
-                            />
-                        </button>
-
-                    ))}
-
-                </div>
-            )}
-
-            {zoom && (
-
-                <div
-                    className="spd-lightbox"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Full-size product photograph"
-                    onClick={() => setZoom(false)}
-                >
-
-                    <button
-                        type="button"
-                        autoFocus
-                        className="spd-lightbox-close"
-                        aria-label="Close image preview"
-                        onClick={() => setZoom(false)}
-                    >
-                        <X size={28} />
-                    </button>
-
-                    <img
-                        src={images[active]}
-                        alt={name}
-                        onClick={(event) =>
-                            event.stopPropagation()
-                        }
-                    />
-
-                    {images.length > 1 && (
-                        <>
-                            <button
-                                type="button"
-                                className="spd-lightbox-arrow is-prev"
-                                aria-label="Previous image"
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    changeImage(-1);
-                                }}
-                            >
-                                <ChevronLeft size={28} />
-                            </button>
-
-                            <button
-                                type="button"
-                                className="spd-lightbox-arrow is-next"
-                                aria-label="Next image"
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    changeImage(1);
-                                }}
-                            >
-                                <ChevronRight size={28} />
-                            </button>
-                        </>
-                    )}
-
-                </div>
-            )}
-
-        </div>
-    );
-}
-
-
-/* =========================================
-   RELATED PRODUCT CARD
 ========================================= */
 
 function RelatedProduct({ product }) {
@@ -365,7 +140,7 @@ function ProductContent({ product, category }) {
     const subcategoryName =
         category.subcategories.find(
             (name) =>
-                slugify(name) === product.subcategory
+                (category.subSlugs?.[name] || slugify(name)) === product.subcategory
         ) || "";
 
     const documents = [
@@ -533,10 +308,7 @@ function ProductContent({ product, category }) {
                             transition={{ duration: .6 }}
                         >
 
-                            <ProductGallery
-                                images={images}
-                                name={product.name}
-                            />
+                            <PhotoGallery item={product}/>
 
                         </motion.div>
 
@@ -561,7 +333,7 @@ function ProductContent({ product, category }) {
                                     : ""}
                             </p>
 
-                            <h2>{product.name}<em>.</em></h2>
+                            <div className="spi-tags">{product.tags?.map(x=><b key={x}>{x}</b>)}</div><h2>{product.name}<em>.</em></h2><Share item={product}/>
 
                             {product.code && (
                                 <p className="spd-product-code">
@@ -906,7 +678,9 @@ function ProductContent({ product, category }) {
    DYNAMIC PRODUCT ROUTE
 ========================================= */
 
-export default function ProductDetails() {
+import CatalogueGate from '../live/CatalogueGate'
+export default function ProductDetails(){return <CatalogueGate><LoadedProduct/></CatalogueGate>}
+function LoadedProduct() {
 
     const params = useParams();
 
@@ -922,7 +696,7 @@ export default function ProductDetails() {
         params.productId ||
         params.id;
 
-    const product = catalogue.find(
+    const summary = catalogue.find(
         (item) =>
             (
                 item.slug === productSlug ||
@@ -932,6 +706,7 @@ export default function ProductDetails() {
                 item.category === categorySlug) &&
             item.published
     );
+ const product=useDetail(summary ? "products/"+summary.category+"/"+summary.slug : "",summary);
 
     const category = productCategories.find(
         (item) =>

@@ -1,0 +1,138 @@
+.sd .ws {
+  background: white;
+  border: 1px solid #e8e8eb;
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 30px);
+  overflow-wrap: anywhere;
+  color: #20232b;
+  font-size: 14px;
+}
+.sd .ws .wsbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 16px 0;
+}
+.sd .ws h2 {
+  font-size: 21px;
+  flex: 1;
+  letter-spacing: -0.6px;
+}
+.sd .ws button {
+  padding: 11px 15px;
+  background: #f1f2f5;
+  font-weight: 600;
+  color: #303340;
+  border-radius: 9px;
+  white-space: normal;
+  font-size: 13px;
+}
+.sd .ws button:hover,
+.sd .ws button[aria-pressed="true"] {
+  background: #24252b;
+  color: white;
+}
+.sd .ws button.primary {
+  background: #c82532;
+  color: white;
+}
+.sd .ws button.wsrecord {
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid #e7e8ed;
+  background: white;
+  color: #23242c;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 17px 4px;
+}
+.sd .ws .wsrecord:hover {
+  background: #fff6f6;
+}
+.sd .wsrecord span:first-child {
+  flex: 1 1 160px;
+}
+.sd .wsrecord small {
+  display: block;
+  color: #686e79;
+  margin-top: 6px;
+  font-weight: 500;
+}
+.sd .wsrecord b {
+  font-size: 10px;
+  background: #f0f2f5;
+  border-radius: 5px;
+  padding: 6px;
+}
+.sd .wsrecord span:last-child,
+.sd .ws [role="alert"] {
+  color: #b81e2d;
+}
+.sd .ws input,
+.sd .ws textarea,
+.sd .ws select {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d7dae0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+  background: white;
+  color: #181d25;
+  min-width: 0;
+  margin-top: 6px;
+}
+.sd .ws .wsbar input {
+  flex: 1 1 220px;
+}
+.sd .ws .wsbar select {
+  width: auto;
+  max-width: 100%;
+}
+.sd .ws fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  gap: 18px;
+  border: none;
+  min-width: 0;
+  margin: 22px 0;
+  padding: 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.sd .ws fieldset > div {
+  min-width: 0;
+}
+.sd .ws .wide {
+  grid-column: 1/-1;
+}
+.sd .ws pre {
+  white-space: pre-wrap;
+  background: #f7f8fa;
+  padding: 15px;
+  line-height: 1.65;
+  font-size: 13px;
+}
+.sd .ws [role="status"] {
+  color: #086143;
+}
+.sd .ws details {
+  margin-top: 20px;
+}
+.sd aside nav,
+.sd .sd-drawer nav {
+  gap: 3px;
+  padding-bottom: 20px;
+}
+.sd nav button {
+  padding: 11px 12px;
+  font-size: 13px;
+}
+.sd .sd-logo {
+  flex-shrink: 0;
+}

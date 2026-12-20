@@ -61,3 +61,21 @@ video {
         transition-duration: 0.01ms !important;
     }
 }
+
+.spi-load{height:100svh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:#fcfaf7;color:#373638;font:600 13px system-ui;letter-spacing:.09em}
+.spi-load img{width:min(65vw,280px);animation:spiEnter .7s ease-out both}
+.spi-load i{width:190px;background:#ece4de;height:3px;border-radius:10px;overflow:hidden}
+.spi-load i:after{content:"";display:block;background:#d32c37;width:50%;height:100%;animation:spiMove 1s ease-in-out infinite alternate}
+@keyframes spiMove{to{transform:translateX(100%)}}
+@keyframes spiEnter{from{opacity:.2;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.spi-load i:after,.spi-load img{animation:none}}
+.spi-cert{padding-block:65px}.spi-cert>div{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.spi-cert article{margin-top:22px;padding:28px;border:1px solid #ddd;border-radius:18px;background:#fff;color:#222}
+.spi-cert span{color:#c72a35;font-size:11px;letter-spacing:.12em;font-weight:700}.spi-cert h3{margin:12px 0;font-size:22px}
+
+.spi-load strong{font:750 clamp(21px,3vw,32px) system-ui;letter-spacing:-.045em;color:#191a20}
+.spi-load .spi-reveal{width:clamp(150px,31vw,220px);aspect-ratio:1;position:relative;background:#dedee2;mask:url(/brand/spi-icon.png) center/contain no-repeat}
+.spi-reveal::after{position:absolute;inset:0;content:'';background:url(/brand/spi-icon.png) center/contain no-repeat;animation:spiInk 1.6s ease-in-out infinite alternate}
+.spi-load i{display:none}
+@keyframes spiInk{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.spi-reveal::after{animation:none}}

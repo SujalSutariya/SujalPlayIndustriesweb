@@ -1,0 +1,160 @@
+.spi-photos {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  color: #191c22;
+}
+.spi-photos button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  border: none;
+  color: inherit;
+  background: transparent;
+  box-sizing: border-box;
+}
+.spi-photos .photo-stage {
+  position: relative;
+  border-radius: 20px;
+  background: #f7f6f3;
+  aspect-ratio: 1;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+}
+.spi-photos.project-photos .photo-stage {
+  aspect-ratio: 16/9;
+}
+.spi-photos .photo-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+.spi-photos .photo-open img,
+.spi-photos .photo-full img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+.spi-photos .photo-open svg,
+.spi-photos :is(.photo-prev, .photo-next, .photo-close) {
+  position: absolute;
+  z-index: 1;
+  background: #fffffff2;
+  border-radius: 100%;
+  width: 42px;
+  height: 42px;
+  box-shadow: 0 2px 14px #151a2322;
+  color: #222;
+}
+.spi-photos .photo-open svg {
+  top: 12px;
+  right: 12px;
+  padding: 11px;
+}
+.spi-photos :is(.photo-prev, .photo-next) {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.spi-photos .photo-prev {
+  left: 12px;
+}
+.spi-photos .photo-next {
+  right: 12px;
+}
+.spi-photos .photo-count {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  background: #111b;
+  border-radius: 30px;
+  color: white;
+  font: 600 13px system-ui;
+  padding: 7px 14px;
+  pointer-events: none;
+}
+.spi-photos .photo-strip {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 12px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scroll-behavior: smooth;
+}
+.spi-photos .photo-strip button {
+  position: relative;
+  flex: 0 0 min(84px, calc((100% - 40px) / 5));
+  aspect-ratio: 1;
+  border: 2px solid #e6e5e2;
+  background: #fafafa;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.spi-photos .photo-strip button[aria-pressed="true"] {
+  border-color: #d32734;
+}
+.spi-photos .photo-strip img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.spi-photos dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #101114;
+  color: white;
+  overflow: hidden;
+}
+.spi-photos .photo-full {
+  position: absolute;
+  inset: 6% 0;
+  width: 100%;
+  height: 88%;
+  cursor: zoom-in;
+  overflow: auto;
+  touch-action: pan-y pinch-zoom;
+}
+.spi-photos .photo-zoom {
+  cursor: zoom-out;
+  touch-action: auto;
+}
+.spi-photos .photo-zoom img {
+  width: 200%;
+  height: 200%;
+  object-fit: contain;
+}
+.spi-photos .photo-close {
+  right: 16px;
+  top: 14px;
+}
+.spi-photos dialog p {
+  position: absolute;
+  bottom: 12px;
+  left: 100px;
+  right: 12px;
+  text-align: center;
+  color: white;
+}
+.spi-photos .photo-retry {
+  color: #c72a35;
+  padding: 12px;
+}
+body:has(.spi-photos dialog[open]) {
+  overflow: hidden;
+}

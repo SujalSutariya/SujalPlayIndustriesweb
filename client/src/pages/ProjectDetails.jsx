@@ -1,3 +1,6 @@
+import PhotoGallery from "../live/PhotoGallery";
+import Share from "../live/Share";
+import {useDetail} from "../live/useDetail";
 
 import { useState, useEffect, useRef } from "react";
 
@@ -38,165 +41,6 @@ import "./Projects.css";
 
 /* =========================================
    PROJECT IMAGE GALLERY
-========================================= */
-
-function ProjectGallery({ project }) {
-
-    const images = [
-        ...new Set([
-            project.cover,
-            ...(project.images || [])
-        ].filter(Boolean))
-    ];
-
-    const [active, setActive] = useState(0);
-
-    const dialogRef = useRef(null);
-
-    const changeImage = (direction) => {
-
-        setActive((current) =>
-            (current + direction + images.length) %
-            images.length
-        );
-
-    };
-
-    return (
-
-        <div className="spp-detail-gallery">
-
-            <div className="spp-detail-main-image">
-
-                <ProjectImage
-                    src={images[active]}
-                    alt={`${project.title} - photograph ${active + 1}`}
-                />
-
-                {images.length > 0 && (
-
-                    <button
-                        type="button"
-                        className="spp-expand-image"
-                        aria-label="Enlarge project photograph"
-                        onClick={() =>
-                            dialogRef.current?.showModal()
-                        }
-                    >
-                        <Maximize2 size={23} />
-                    </button>
-
-                )}
-
-            </div>
-
-            {images.length > 1 && (
-
-                <div className="spp-detail-thumbnails">
-
-                    {images.map((image, index) => (
-
-                        <button
-                            key={`${image}-${index}`}
-                            type="button"
-                            aria-label={`View photograph ${index + 1}`}
-                            aria-pressed={active === index}
-                            className={
-                                active === index
-                                    ? "is-active"
-                                    : ""
-                            }
-                            onClick={() => setActive(index)}
-                        >
-
-                            <ProjectImage
-                                src={image}
-                                alt={`${project.title} - thumbnail ${index + 1}`}
-                            />
-
-                        </button>
-
-                    ))}
-
-                </div>
-
-            )}
-
-            <dialog
-                ref={dialogRef}
-                className="spp-lightbox"
-                aria-label="Project photograph preview"
-                onClick={(event) => {
-                    if (event.target === event.currentTarget) {
-                        dialogRef.current?.close();
-                    }
-                }}
-                onKeyDown={(event) => {
-
-                    if (images.length < 2) return;
-
-                    if (event.key === "ArrowLeft") {
-                        changeImage(-1);
-                    }
-
-                    if (event.key === "ArrowRight") {
-                        changeImage(1);
-                    }
-
-                }}
-            >
-
-                <button
-                    type="button"
-                    className="spp-lightbox-close"
-                    aria-label="Close photograph"
-                    onClick={() => dialogRef.current?.close()}
-                    autoFocus
-                >
-                    <X size={28} />
-                </button>
-
-                <ProjectImage
-                    src={images[active]}
-                    alt={project.title}
-                />
-
-                {images.length > 1 && (
-
-                    <>
-
-                        <button
-                            type="button"
-                            className="spp-lightbox-arrow is-prev"
-                            aria-label="Previous photograph"
-                            onClick={() => changeImage(-1)}
-                        >
-                            <ChevronLeft size={28} />
-                        </button>
-
-                        <button
-                            type="button"
-                            className="spp-lightbox-arrow is-next"
-                            aria-label="Next photograph"
-                            onClick={() => changeImage(1)}
-                        >
-                            <ChevronRight size={28} />
-                        </button>
-
-                    </>
-
-                )}
-
-            </dialog>
-
-        </div>
-
-    );
-}
-
-
-/* =========================================
-   PROJECT DETAIL CONTENT
 ========================================= */
 
 function ProjectContent({ project }) {
@@ -286,7 +130,7 @@ function ProjectContent({ project }) {
                         <h1>
                             {project.title}
                             <em>.</em>
-                        </h1>
+                        </h1><Share item={project}/>
 
                         {project.location && (
 
@@ -322,7 +166,7 @@ function ProjectContent({ project }) {
 
                     <div className="spp-wrap">
 
-                        <ProjectGallery project={project} />
+                        <PhotoGallery project item={project}/>
 
                         <div className="spp-detail-grid">
 
@@ -513,7 +357,8 @@ export default function ProjectDetails() {
         params.slug ||
         params.id;
 
-    const project = getProjectBySlug(slug);
+    const summary = getProjectBySlug(slug);
+ const project=useDetail(summary ? "projects/"+summary.slug : "",summary);
 
     useEffect(() => {
 

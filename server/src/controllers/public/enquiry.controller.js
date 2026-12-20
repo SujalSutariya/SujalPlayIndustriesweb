@@ -1,3 +1,4 @@
+import {deliver} from "../../services/enquiryMail.js";
 
 import {
 
@@ -39,6 +40,7 @@ export async function submitEnquiry(req, res) {
     }
 
 
+    void deliver(data,result).catch(()=>console.error("Mail configuration failed",result.enquiryNumber));
     return res.status(201).json({
 
         success: true,

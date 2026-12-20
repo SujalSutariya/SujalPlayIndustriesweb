@@ -1,3 +1,4 @@
+import {traffic} from "./traffic.js";
 
 import { Router } from "express";
 
@@ -60,6 +61,7 @@ import enquiryRoutes from "./enquiry.routes.js";
 
 
 const router = Router();
+traffic(router);
 
 
 // ==========================================

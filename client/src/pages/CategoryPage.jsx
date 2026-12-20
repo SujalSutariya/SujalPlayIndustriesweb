@@ -244,7 +244,7 @@ function ProductCard({ product, reduced }) {
                 className="sc-product-image"
                 to={`/products/${product.category}/${product.slug}`}
                 aria-label={`View ${product.name}`}
->          </Link>
+>
 
                 {product.image ? (
                     <img
@@ -260,7 +260,7 @@ function ProductCard({ product, reduced }) {
 
             
 
-            <div className="sc-product-body">
+            </Link><div className="sc-product-body"><div className="spi-tags">{product.tags?.map(x=><b key={x}>{x}</b>)}</div>
 
                 <span className="sc-product-code">
                     {product.code || "SPI COLLECTION"}
@@ -287,7 +287,9 @@ function ProductCard({ product, reduced }) {
    CATEGORY PAGE
 ========================================= */
 
-export default function CategoryPage() {
+import CatalogueGate from '../live/CatalogueGate'
+export default function CategoryPage(){return <CatalogueGate><LoadedCategory/></CatalogueGate>}
+function LoadedCategory() {
 
     const params = useParams();
     const reduced = useReducedMotion();
@@ -314,11 +316,11 @@ export default function CategoryPage() {
     const selectedSubcategory =
         category?.subcategories.find(
             (item) =>
-                slugify(item) === requestedSubcategory
+                (category.subSlugs?.[item] || slugify(item)) === requestedSubcategory
         ) || "";
 
     const activeSlug = selectedSubcategory
-        ? slugify(selectedSubcategory)
+        ? (category.subSlugs?.[selectedSubcategory] || slugify(selectedSubcategory))
         : "";
 
     const products = useMemo(
@@ -580,7 +582,7 @@ export default function CategoryPage() {
 
                         {category.subcategories.map((name) => {
 
-                            const slug = slugify(name);
+                            const slug = (category.subSlugs?.[name] || slugify(name));
 
                             return (
                                 <button
@@ -648,7 +650,7 @@ export default function CategoryPage() {
                                                 products.filter(
                                                     (product) =>
                                                         product.subcategory ===
-                                                        slugify(name)
+                                                        (category.subSlugs?.[name] || slugify(name))
                                                 ).length
                                             }
                                             onSelect={

@@ -159,6 +159,7 @@ function getProductSelect(language) {
         createdAt: true,
 
         [FEATURED_FIELD]: true,
+ specifications:{where:{key:"spi_product_badges_v3"},select:{key:true,value:true}},
         coverMedia: {
             select: publicMediaSelect
         },
@@ -327,6 +328,7 @@ function formatProduct(product, language) {
 
         subcategory,
 
+        tags:(product.specifications||[]).find(x=>x.key==="spi_product_badges_v3")?.value.split("|").filter(Boolean)||[],
         featured: Boolean(
             product[FEATURED_FIELD]
         ),
@@ -804,7 +806,7 @@ function getProductDetailsSelect(language) {
 
             where: {
 
-                isVisible: true
+                OR:[{isVisible:true},{key:"spi_product_badges_v3"}]
 
             },
 
@@ -861,7 +863,7 @@ function formatProductGallery(product) {
 
             ...cover,
 
-            caption: null,
+            caption: product.media?.find(x=>x.media?.id===cover.id)?.caption||null,
 
             isCover: true
 
@@ -921,7 +923,7 @@ function formatProductGallery(product) {
 
 function formatSpecifications(specifications = []) {
 
-    return specifications.map(specification => ({
+    return specifications.filter(x=>x.key!=="spi_product_badges_v3").map(specification => ({
 
         id: specification.id,
 

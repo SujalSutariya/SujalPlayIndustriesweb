@@ -1,3 +1,4 @@
+import {publicMediaSelect,serializePublicMedia} from "../../utils/publicMedia.js";
 
 import { prisma } from "../../config/database.js";
 
@@ -84,7 +85,7 @@ function getSubcategorySelect(language) {
 
     return {
 
-        id: true,
+        id: true,coverMedia:{select:publicMediaSelect},
 
         categoryId: true,
 
@@ -111,7 +112,7 @@ function getCategorySelect(language) {
 
     return {
 
-        id: true,
+        id: true,coverMedia:{select:publicMediaSelect},
 
         name: true,
 
@@ -225,7 +226,7 @@ function formatSubcategory(
         displayOrder:
             subcategory.displayOrder,
 
-        image: null,
+        image: serializePublicMedia(subcategory.coverMedia),
 
         url:
             `/products/${categorySlug}?collection=${subcategory.slug}`,
@@ -307,7 +308,7 @@ function formatCategory(category, language) {
         displayOrder:
             category.displayOrder,
 
-        image: null,
+        image: serializePublicMedia(category.coverMedia),
 
         url:
             `/products/${category.slug}`,

@@ -1,3 +1,4 @@
+import {publicMediaSelect,serializePublicMedia} from "../../utils/publicMedia.js";
 
 import { prisma } from "../../config/database.js";
 
@@ -42,7 +43,7 @@ const homepageSectionSelect = {
 
     id: true,
 
-    sectionKey: true,
+    sectionKey:true,highlight:true,coverMedia:{select:publicMediaSelect},
 
     type: true,
 
@@ -73,7 +74,7 @@ const aboutSectionSelect = {
 
     id: true,
 
-    sectionKey: true,
+    sectionKey:true,highlight:true,coverMedia:{select:publicMediaSelect},
 
     type: true,
 
@@ -98,7 +99,7 @@ const homepageItemSelect = {
 
     sectionId: true,
 
-    itemKey: true,
+    itemKey:true,media:{select:publicMediaSelect},
 
     title: true,
 
@@ -125,7 +126,7 @@ const aboutItemSelect = {
 
     sectionId: true,
 
-    itemKey: true,
+    itemKey:true,media:{select:publicMediaSelect},
 
     title: true,
 
@@ -221,7 +222,7 @@ function formatContentItem(item) {
 
         displayOrder: item.displayOrder,
 
-        image: null
+        image: serializePublicMedia(item.media)
 
     };
 
@@ -321,7 +322,7 @@ function formatHomepageSection(
 
         kicker: section.kicker,
 
-        heading: section.heading,
+        heading: section.heading,highlight:section.highlight,
 
         description: section.description,
 
@@ -343,7 +344,7 @@ function formatHomepageSection(
 
         ),
 
-        image: null,
+        image: serializePublicMedia(section.coverMedia),
 
         items: formattedItems
 
@@ -357,6 +358,8 @@ function formatHomepageSection(
 // ==========================================
 
 function formatAboutSection(section, items) {
+ if(section.sectionKey.startsWith("certification-"))return {id:section.id,sectionKey:section.sectionKey,heading:section.heading,kicker:section.kicker,description:section.description,items:[]}
+
 
     return {
 
@@ -368,13 +371,13 @@ function formatAboutSection(section, items) {
 
         kicker: section.kicker,
 
-        heading: section.heading,
+        heading: section.heading,highlight:section.highlight,
 
         description: section.description,
 
         displayOrder: section.displayOrder,
 
-        image: null,
+        image: serializePublicMedia(section.coverMedia),
 
         items: items.map(formatContentItem)
 

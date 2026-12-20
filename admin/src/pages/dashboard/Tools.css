@@ -1,0 +1,242 @@
+.sd {
+  --rail: 258px;
+}
+.sd-mini {
+  --rail: 80px;
+}
+.sd aside nav {
+  gap: 2px;
+}
+.sd .vgroup > summary {
+  justify-content: space-between;
+  text-transform: uppercase;
+  color: #b5bbc5;
+  letter-spacing: 1.6px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 19px 12px 9px;
+}
+.sd .vgroup > summary::after {
+  content: "+";
+}
+.sd .vgroup[open] > summary::after {
+  content: "−";
+}
+.sd .vgroup button {
+  width: 100%;
+  margin: 2px 0;
+}
+.sd .ws {
+  box-shadow: 0 12px 36px #262c3908;
+  border: 1px solid #e5e7eb;
+}
+.sd .ws .wsbar button {
+  font-weight: 650;
+}
+.sd .ws .wsbar h2 {
+  letter-spacing: -0.8px;
+  font-size: 24px;
+}
+.sd .ws :is(input, select, textarea):focus {
+  outline: 3px solid #d62d391c;
+  border-color: #ce2530;
+}
+.sd .ws .vguide {
+  padding: 15px 18px;
+  background: #20232c;
+  color: white;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.sd .ws .vdrop {
+  display: grid;
+  text-align: center;
+  justify-items: center;
+  gap: 7px;
+  background: #fff8f7;
+  border: 1.5px dashed #d59390;
+  padding: 22px;
+  border-radius: 16px;
+  margin: 10px 0;
+  cursor: pointer;
+}
+.sd .ws .vdrop b {
+  font-size: 17px;
+  color: #b52130;
+}
+.sd .ws .vdrop input {
+  max-width: 300px;
+  background: transparent;
+  border: none;
+}
+.sd .ws .vcheck {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+}
+.sd .ws .vcheck input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #c62635;
+}
+.vstrip,
+.vline,
+.vstars,
+.vrecord {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.vline input {
+  flex: 1 1 100px;
+}
+.vstrip > div {
+  max-width: 170px;
+}
+.vstrip img,
+.vthumb {
+  width: 118px;
+  height: 100px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #faf9f7;
+  display: block;
+}
+.vrecord {
+  flex-wrap: nowrap;
+}
+.vrecord > .wsrecord {
+  min-width: 0;
+  flex: 1;
+}
+.vrecord .vthumb {
+  width: 68px;
+  height: 68px;
+}
+.vgrid,
+.vdetail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 14px;
+  margin-block: 16px;
+}
+.vgrid .vrecord,
+.vgrid .wsrecord {
+  display: block !important;
+}
+.vgrid .vrecord {
+  padding: 14px;
+  border: 1px solid #e4e6ee;
+  border-radius: 16px;
+}
+.vgrid .vthumb {
+  width: 100%;
+  height: 160px;
+}
+.vdetail > div,
+.sd .ws .vbulk {
+  padding: 15px;
+  background: #f6f7f9;
+  border-radius: 12px;
+  white-space: pre-wrap;
+}
+.vdetail small {
+  display: block;
+  color: #666d7c;
+  margin-bottom: 7px;
+  font-weight: 700;
+}
+.sd .ws .vstars button {
+  background: none;
+  font-size: 26px;
+  padding: 4px;
+  color: #c9770b;
+}
+.vlead a,
+.vbulk a {
+  color: #ba2131;
+  font-weight: 700;
+}
+.vmap {
+  position: relative;
+  margin: auto;
+  max-width: 430px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.vmap img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+.vmap i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #d3182c;
+  outline: 3px solid white;
+  box-shadow: 0 1px 10px #0008;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 650px) {
+  .sd .ws .vrecord {
+    display: block;
+  }
+  .sd .ws .wsbar h2 {
+    font-size: 19px;
+  }
+}
+@media print {
+  .sd aside,
+  .sd header,
+  .sd button,
+  .sd fieldset,
+  .sd .wsbar {
+    display: none !important;
+  }
+  .sd .sd-work {
+    margin: 0;
+  }
+  .sd .vlead {
+    color: black;
+  }
+}
+.vfinder {
+  position: fixed;
+  inset: 0;
+  background: #171a21a8;
+  z-index: 200;
+  padding: 9vh 5vw;
+  overflow: auto;
+}
+.vfinder > .ws {
+  max-width: 650px;
+  margin: auto;
+}
+.sd .ws .vquick {
+  padding: 18px;
+  background: #fbf7f3;
+  border-radius: 15px;
+  margin: 12px 0;
+}
+.sd .ws .vquick button {
+  margin-top: 14px;
+}
+.sd .ws .late {
+  background: #fff1eb;
+  color: #9c3418;
+}
+.sd .ws .vstrip > div {
+  border: 1px solid #eee;
+  padding: 6px;
+  border-radius: 10px;
+}
+.sd .ws .vstrip button {
+  padding: 6px;
+  font-size: 11px;
+}

@@ -2,10 +2,11 @@ import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, School, Factory, Building2, Landmark, Trees, Mountain, Quote, Star } from "lucide-react";
 import { clients, testimonials, industryImages, projects } from "../../data/homeData";
-const asset = file => `${import.meta.env.BASE_URL}home/${file}`;
+import {industries} from "../../live/site";
+const asset = file => /^https?:/.test(file)?file: `${import.meta.env.BASE_URL}home/${file}`;
 const visible = items => items.filter(item => item.published === true);
 
-const sectors = [
+const sectorTemplates = [
   { key: "corporate", name: "Corporates & Industries", Icon: Factory },
   { key: "schools", name: "Schools & Institutions", Icon: School },
   { key: "residential", name: "Builders & Developers", Icon: Building2 },
@@ -13,6 +14,7 @@ const sectors = [
   { key: "resorts", name: "Hotels & Resorts", Icon: Trees },
   { key: "recreation", name: "Recreation Parks", Icon: Mountain },
 ];
+const sectors=industries.map((x,i)=>({...sectorTemplates[i%sectorTemplates.length],name:x.name,key:x.slug}));
 export function Clientele() {
     const [paused, setPaused] = useState(false);
 

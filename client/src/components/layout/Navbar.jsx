@@ -68,7 +68,7 @@ const getSubcategoryURL = (category, subcategory) => {
 
     const slug =
         typeof subcategory === "string"
-            ? slugify(subcategory)
+            ? category.subSlugs?.[subcategory] || slugify(subcategory)
             : subcategory.slug || slugify(name);
 
     return `${getCategoryURL(category)}?collection=${encodeURIComponent(slug)}`;

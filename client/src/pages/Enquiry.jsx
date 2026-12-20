@@ -1,3 +1,4 @@
+import {submitWebsite} from "../live/send";
 
 import { useEffect, useState } from "react";
 
@@ -320,7 +321,7 @@ export default function Enquiry() {
     };
 
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
 
         event.preventDefault();
 
@@ -360,6 +361,12 @@ export default function Enquiry() {
             return;
         }
 
+        if(event.nativeEvent.submitter?.value!=="whatsapp"){
+          if(!event.currentTarget.elements.permission.checked){setError("Please agree to be contacted about this quotation.");return}
+          setMessage("Submitting…")
+          try{setMessage(await submitWebsite(customer,items))}catch(e){setMessage("");setError(e.message)}
+          return
+        }
         const enquiryMessage =
             buildEnquiryMessage(items, customer);
 
@@ -816,7 +823,9 @@ export default function Enquiry() {
                                         </p>
                                     )}
 
-                                    <button
+                                    <label style={{display:"flex",alignItems:"center",gap:10}}><input style={{width:18}} name="permission" type="checkbox"/>I agree to be contacted about this quotation.</label>
+ <button type="submit" value="website" className="spe-primary-button">Submit quotation request</button>
+ <button value="whatsapp" 
                                         type="submit"
                                         className="spe-primary-button"
                                     >

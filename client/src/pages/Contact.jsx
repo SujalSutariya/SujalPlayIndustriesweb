@@ -1,3 +1,4 @@
+import {submitWebsite} from "../live/send";
 
 import { useState } from "react";
 
@@ -898,9 +899,12 @@ function ContactForm({ initialForm }) {
 
         }
 
-        const method =
-            event.nativeEvent.submitter?.value ||
-            "whatsapp";
+        const method=event.nativeEvent.submitter?.value||"website";
+        if(method==="website"){
+         setStatus("Submitting…")
+         try{setStatus(await submitWebsite(form))}catch(e){setStatus("");setError(e.message)}
+         return
+        }
 
         const message = buildMessage();
 
@@ -1333,6 +1337,7 @@ function ContactForm({ initialForm }) {
                 {/* SUBMISSION OPTIONS */}
 
                 <div className="spc-form-actions">
+ <button type="submit" className="spc-primary-button" value="website">Submit enquiry <Send size={19}/></button>
 
                     {whatsappAvailable && (
 
@@ -1382,9 +1387,7 @@ function ContactForm({ initialForm }) {
 
                 <p className="spc-form-note">
 
-                    Your enquiry will open in your selected
-                    messaging or email application.
-                    Please review and send it to our team.
+                    Submit directly for a reference number, or use WhatsApp or email separately.
 
                 </p>
 

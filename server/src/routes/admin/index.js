@@ -2,69 +2,39 @@ import { Router } from "express";
 
 import cookieParser from "cookie-parser";
 
-
 import authRoutes from "./auth.routes.js";
 
+import { requireAdminAuth } from "../../middleware/requireAdminAuth.js";
 
 import {
-
-    requireAdminAuth
-
-} from "../../middleware/requireAdminAuth.js";
-
-
-import {
-
-    requireAdminOrigin,
-
-    preventAdminAuthCaching
-
+  requireAdminOrigin,
+  preventAdminAuthCaching,
 } from "../../middleware/adminAuthSecurity.js";
 
+import { requirePermission } from "../../middleware/requirePermission.js";
 
-import {
+import { PERMISSIONS } from "../../config/adminPermissions.js";
 
-    requirePermission
+import { getAdminPermissionsController } from "../../controllers/adminPermissions.controller.js";
 
-} from "../../middleware/requirePermission.js";
-
-
-import {
-
-    PERMISSIONS
-
-} from "../../config/adminPermissions.js";
-
-
-import {
-
-    getAdminPermissionsController
-
-} from "../../controllers/adminPermissions.controller.js";
-
-import {
-
-    getAuditLogsController
-
-} from "../../controllers/audit.controller.js";
+import { getAuditLogsController } from "../../controllers/audit.controller.js";
 
 import mediaRoutes from "./media.routes.js";
 
-const router = Router();
+import workspace from "./workspace.js";
+import dashboardRoutes from "./dashboard.routes.js";
 
+const router = Router();
 
 // ========================================
 // AUTHENTICATION ROUTES
 // ========================================
 
 router.use(
+  "/auth",
 
-    "/auth",
-
-    authRoutes
-
+  authRoutes,
 );
-
 
 // ========================================
 // PROTECT ALL FOLLOWING ADMIN ROUTES
@@ -78,21 +48,23 @@ router.use(requireAdminOrigin);
 
 router.use(requireAdminAuth);
 
+// ========================================
+// ADMIN DASHBOARD
+// ========================================
+
+router.use("/dashboard", dashboardRoutes);
+router.use("/workspace", workspace);
 
 // ========================================
 // ADMIN PERMISSIONS
 // ========================================
 
 router.get(
+  "/permissions",
 
-    "/permissions",
+  requirePermission(PERMISSIONS.DASHBOARD_VIEW),
 
-    requirePermission(
-        PERMISSIONS.DASHBOARD_VIEW
-    ),
-
-    getAdminPermissionsController
-
+  getAdminPermissionsController,
 );
 
 // ========================================
@@ -100,17 +72,12 @@ router.get(
 // ========================================
 
 router.get(
+  "/audit-logs",
 
-    "/audit-logs",
+  requirePermission(PERMISSIONS.AUDIT_VIEW),
 
-    requirePermission(
-        PERMISSIONS.AUDIT_VIEW
-    ),
-
-    getAuditLogsController
-
+  getAuditLogsController,
 );
-
 
 // ========================================
 // FUTURE ADMIN ROUTES
@@ -129,6 +96,5 @@ router.use("/media", mediaRoutes);
 // router.use("/settings", settingsRoutes);
 
 // router.use("/users", adminUserRoutes);
-
 
 export default router;

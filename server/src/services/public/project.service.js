@@ -952,7 +952,7 @@ function formatProjectGallery(project) {
 
             ...cover,
 
-            caption: null,
+            caption: project.media?.find(x=>x.media?.id===cover.id)?.caption||null,
 
             isCover: true
 

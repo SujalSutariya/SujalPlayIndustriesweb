@@ -36,6 +36,8 @@ import {
 
 import "./Login.css";
 
+import { branding } from "../../config/branding";
+
 
 const tagline = [
 
@@ -180,7 +182,7 @@ export default function Login({ onLogin }) {
 
                     <img
 
-                        src="/images/admin-login.webp"
+                        src={branding.login}
 
                         alt="Sujal Play Industries playground installation"
 
@@ -442,7 +444,7 @@ export default function Login({ onLogin }) {
 
                             <img
 
-                                src="/images/spi-logo.png"
+                                src={branding.logo}
 
                                 alt="Sujal Play Industries"
 

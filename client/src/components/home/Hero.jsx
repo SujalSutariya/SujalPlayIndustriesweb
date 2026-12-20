@@ -29,6 +29,16 @@ const slides = [
   { name: 'Climbers', image: heroImage(heroImages.climbers, climbers), position: '30% 42%', eyebrow: 'EXPLORE NEW POSSIBILITIES', lines: ['Reach Higher.', 'Play Beyond.'], description: 'Discover climbing equipment for exciting play experiences.', to: '/products/outdoor-playground' },
 ];
 // Existing placeholder figures; verify with SPI before public release.
+import {sections} from "../../live/site"
+const hero=sections.get('hero')
+if(hero){
+ const words=hero.heading?.trim().split(/\s+/)||[]
+ const split=Math.ceil(words.length/2)
+ if(words.length)slides[0].lines=[words.slice(0,split).join(" "),words.slice(split).join(" ")]
+ if(hero.kicker)slides[0].eyebrow=hero.kicker
+ if(hero.description)slides[0].description=hero.description
+ if(hero.image?.url)slides[0].image=hero.image.url
+}
 const stats = [ [1000, 'Installations'], [300, 'Product Designs'], [50, 'Cities Served'], [15, 'Years of Trust'] ];
 const DELAY = 8000;
 const SPEED = 28;

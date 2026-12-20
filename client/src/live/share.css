@@ -1,0 +1,68 @@
+.spi-share {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.spi-share :is(button, a) {
+  background: #f2f2f4 !important;
+  color: #23242b !important;
+  border: 1px solid #dedee1 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12px system-ui;
+  padding: 10px 13px;
+  border-radius: 24px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.spi-share :is(button, a):hover {
+  background: #e9e9ec !important;
+}
+.spi-share svg {
+  width: 15px;
+  height: 15px;
+}
+.spi-share dialog {
+  margin: auto;
+  color: #1c1c1e;
+  background: white;
+  width: min(380px, 94vw);
+  padding: 24px;
+  border: 0;
+  border-radius: 24px;
+  line-height: 1.6;
+}
+.spi-share dialog::backdrop {
+  background: #16171b94;
+  backdrop-filter: blur(7px);
+}
+.spi-share dialog img {
+  width: 100%;
+  display: block;
+}
+.spi-share dialog input {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  padding: 10px;
+}
+.spi-share dialog p {
+  color: #a12a30;
+  font-size: 13px;
+  margin: 10px 0;
+}
+.spi-share small {
+  width: 100%;
+}
+@media print {
+  .spi-share,
+  nav,
+  footer,
+  header,
+  button {
+    display: none !important;
+  }
+}
