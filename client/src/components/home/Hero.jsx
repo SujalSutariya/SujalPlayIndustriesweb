@@ -1,194 +1,288 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
-import multiplay from '../../assets/products/multy.png';
-import fitness from '../../assets/products/seven.png';
-import swings from '../../assets/products/swing.png';
-import slidesImage from '../../assets/products/slide.png';
-import climbers from '../../assets/products/fifth.png';
-import './Hero.css';
-
-// IMAGE MANAGEMENT: set any value below to a filename in client/public/hero/.
-// Leave it empty to use the existing bundled photograph.
-const heroImages = {
-  multiplay: '', // Example: 'multiplay.webp'
-  fitness: '',
-  swings: '',
-  slides: '',
-  climbers: '',
-};
-const heroImage = (filename, fallback) => filename
-  ? `${import.meta.env.BASE_URL}hero/${filename}`
-  : fallback;
-
-const slides = [
-  { name: 'Multiplay Stations', image: heroImage(heroImages.multiplay, multiplay), position: '32% 50%', eyebrow: 'WELCOME TO SUJAL PLAY INDUSTRIES', lines: ['Khushiyon Ka', 'Khajana.'], description: 'Creating spaces for happiness, movement and imagination.', to: '/products/outdoor-playground' },
-  { name: 'Outdoor Fitness', image: heroImage(heroImages.fitness, fitness), position: '30% 50%', eyebrow: 'MOVEMENT FOR EVERY GENERATION', lines: ['Built for', 'Movement.'], description: 'Explore outdoor fitness equipment for active communities.', to: '/products/outdoor-fitness' },
-  { name: 'Swings', image: heroImage(heroImages.swings, swings), position: '28% 50%', eyebrow: 'THE JOY OF PLAY', lines: ['Little Moments.', 'Big Smiles.'], description: 'Discover playful spaces that bring people together.', to: '/products/outdoor-playground' },
-  { name: 'Slides', image: heroImage(heroImages.slides, slidesImage), position: '35% 50%', eyebrow: 'LET IMAGINATION PLAY', lines: ['More Adventure.', 'More Joy.'], description: 'Explore our range of colorful playground slides.', to: '/products/outdoor-playground' },
-  { name: 'Climbers', image: heroImage(heroImages.climbers, climbers), position: '30% 42%', eyebrow: 'EXPLORE NEW POSSIBILITIES', lines: ['Reach Higher.', 'Play Beyond.'], description: 'Discover climbing equipment for exciting play experiences.', to: '/products/outdoor-playground' },
-];
-// Existing placeholder figures; verify with SPI before public release.
-import {sections} from "../../live/site"
-const hero=sections.get('hero')
-if(hero){
- const words=hero.heading?.trim().split(/\s+/)||[]
- const split=Math.ceil(words.length/2)
- if(words.length)slides[0].lines=[words.slice(0,split).join(" "),words.slice(split).join(" ")]
- if(hero.kicker)slides[0].eyebrow=hero.kicker
- if(hero.description)slides[0].description=hero.description
- if(hero.image?.url)slides[0].image=hero.image.url
+import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Maximize2,
+  Pause,
+  Play,
+  X,
+} from "lucide-react";
+import { sections } from "../../live/site";
+import Opening from "./Opening";
+import Facts from "./Facts";
+let opened = false;
+function introSeen(){
+  try {return sessionStorage.getItem("spi-intro")==="seen"} catch {return false}
 }
-const stats = [ [1000, 'Installations'], [300, 'Product Designs'], [50, 'Cities Served'], [15, 'Years of Trust'] ];
-const DELAY = 8000;
-const SPEED = 28;
+import "./Hero.css";
+const hero = sections.get("hero") || {};
+const images = hero.items?.filter((x) => x.image?.url) || [];
+const portrait = (x) => /^mobile [1-4]$/i.test(x.title?.trim());
+const items = images.filter((x) => !portrait(x));
+const mobile = images.filter(portrait);
 
-function Counter({ end, reduced }) {
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (reduced) return;
-    let start, frame;
-    function tick(now) {
-      start ??= now;
-      const p = Math.min((now - start) / 1800, 1);
-      setValue(Math.round(end * (1 - (1 - p) ** 3)));
-      if (p < 1) frame = requestAnimationFrame(tick);
-    }
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [end, reduced]);
-  return <span aria-hidden="true">{(reduced ? end : value).toLocaleString('en-IN')}+</span>;
-}
-
+const base = import.meta.env.BASE_URL + "hero/";
+const stock = ["courtyard", "seven", "sunrise", "park"].map(
+  (x) => base + x + ".webp",
+);
+const cards = [
+  ["Play. Learn. Grow", "Sujal Play Industries · Since 2005", "52%"],
+  ["Move outdoors", "Outdoor fitness", "50%"],
+  ["Slide into play", "Slides", "50%"],
+  ["Made to explore", "Play spaces", "50%"],
+].map(([title, label, focus], i) => {
+  const r = i
+    ? items[i - 1]
+    : {
+        title: hero.heading,
+        subtitle: hero.kicker,
+        image: hero.image,
+        description: hero.description,
+      };
+  return {
+    title: r?.title || title,
+    label: r?.subtitle || label,
+    src: r?.image?.url || stock[i],
+    focus,
+    description: r?.description || (i === 0 ? "We make and install playground and outdoor fitness equipment across India." : ""),
+  };
+});
 export default function Hero() {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [railHover, setRailHover] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [hidden, setHidden] = useState(() => document.hidden);
-  const root = useRef(null);
-  const rail = useRef(null);
-  const manualUntil = useRef(0);
-  const slide = slides[active];
-  const stopped = paused || focused || reduced || hidden;
-
+  const [index, set] = useState(0),
+    [paused, pause] = useState(
+      () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    ),
+    [open, view] = useState(false),
+    [hidden, hide] = useState(false);
+  const start = useRef(),
+    box = useRef(),
+    dialog = useRef(),
+    dir = useRef(1);
+  const card = cards[index];
+  function move(d) {
+    dir.current = d;
+    set((i) => (i + d + 4) % 4);
+  }
+  const [intro, showIntro] = useState(
+    () =>
+      !opened && !introSeen() &&
+      scrollY < 10 &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const change = () => setReduced(media.matches);
-    const visibility = () => setHidden(document.hidden);
-    media.addEventListener('change', change);
-    document.addEventListener('visibilitychange', visibility);
-    return () => { media.removeEventListener('change', change); document.removeEventListener('visibilitychange', visibility); };
-  }, []);
-
-  useEffect(() => {
-    if (stopped || railHover) return;
-    const timer = window.setTimeout(() => setActive(i => (i + 1) % slides.length), DELAY);
-    return () => window.clearTimeout(timer);
-  }, [active, stopped, railHover]);
-
-  // Three identical groups allow native touch scrolling and seamless wrapping.
-  useEffect(() => {
-    const el = rail.current;
-    if (!el) return;
-    const middle = () => el.children[1].offsetLeft - el.children[0].offsetLeft;
-    el.scrollLeft = reduced ? 0 : middle();
-    const observer = new ResizeObserver(() => { el.scrollLeft = reduced ? 0 : middle(); });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [reduced]);
-
-  useEffect(() => {
-    const el = rail.current;
-    if (!el || stopped || railHover) return;
-    let frame, last, carry = 0;
-    const tick = now => {
-      const dt = last == null ? 0 : Math.min(now - last, 50);
-      last = now;
-      if (now >= manualUntil.current) {
-        const width = el.children[1].offsetLeft - el.children[0].offsetLeft;
-        if (width > 0) {
-          carry += dt * SPEED / 1000;
-          const pixels = Math.floor(carry);
-          carry -= pixels;
-          let next = el.scrollLeft + pixels;
-          while (next >= width * 2) next -= width;
-          while (next < width) next += width;
-          el.scrollLeft = next;
-        }
-      }
-      frame = requestAnimationFrame(tick);
+    if (!intro) return;
+    opened = true;
+    try { sessionStorage.setItem("spi-intro", "seen"); } catch { /* private browsing */ }
+    const finish = () => showIntro(false);
+    const timeout = setTimeout(finish, 2840);
+    window.addEventListener("keydown", finish);
+    window.addEventListener("scroll", finish, { once: true });
+    return () => {
+      clearTimeout(timeout);
+      window.removeEventListener("keydown", finish);
+      window.removeEventListener("scroll", finish);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [stopped, railHover]);
-
-  function move(delta) { setActive(i => (i + delta + slides.length) % slides.length); }
-  function deferRail() { manualUntil.current = performance.now() + 2200; }
-  function discover() { root.current?.nextElementSibling?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' }); }
-
+  }, [intro]);
+  useEffect(() => {
+    const hero = box.current,
+      stage = hero.closest(".spiStage"),
+      root = stage.parentElement;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const nodes = [
+      ...root.querySelectorAll(
+        ".spiFacts>div, h2, .sh-tile,.sh-about-visual,.sh-process-step,.sh-gallery-card,.sh-process-grid",
+      ),
+    ];
+    const limit = (x) => Math.min(1, Math.max(0, x));
+    let frame = 0;
+    function paint() {
+      frame = 0;
+      const bounds = stage.getBoundingClientRect();
+      const p =
+        motion.matches || innerHeight <= 610
+          ? 0
+          : limit(
+              (parseFloat(getComputedStyle(hero.parentElement).top) -
+                bounds.top) /
+                Math.max(1, bounds.height - hero.parentElement.offsetHeight),
+            );
+      const values = nodes.map((el) =>
+        limit(
+          (innerHeight - el.getBoundingClientRect().top) / (innerHeight * 0.37),
+        ),
+      );
+      stage.style.setProperty("--p", p);
+      stage.style.setProperty("--typeScale", p);
+      const gone = p > 0.34;
+      hero.inert = gone;
+      hide(document.hidden || gone || bounds.bottom < 0);
+      nodes.forEach((el, i) => {
+        el.classList.add("spiIn");
+        el.style.setProperty("--left", motion.matches ? 0 : 1 - values[i]);
+      });
+    }
+    function sync() {
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+    paint();
+    const resize = new ResizeObserver(sync);
+    resize.observe(root);
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener("change", sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+      document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener("change", sync);
+    };
+  }, []);
+  const stopped = paused || open || hidden || intro;
+  const words = card.title.trim().replace(/[.]$/, "").split(" "),
+    last = words.pop();
   return (
-    <section ref={root} className="spi-world-hero" aria-label="Featured Sujal Play Industries collections" onFocusCapture={() => setFocused(true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}>
-      <div className="spi-world-media" aria-hidden="true">
-        {slides.map((item, i) => <img key={item.name} className={`spi-world-photo ${i === active ? 'is-active' : ''}`} src={item.image} alt="" style={{ objectPosition: item.position }} fetchPriority={i === 0 ? 'high' : 'low'} decoding="async" />)}
-      </div>
-      <div className="spi-world-shade" aria-hidden="true" />
-      <div className="spi-world-inner">
-        <div className="spi-world-main">
-          <div className="spi-world-copy">
-            <div key={slide.name} className="spi-world-message" aria-live={stopped ? 'polite' : 'off'}>
-              <p className="spi-world-eyebrow spi-world-reveal">{slide.eyebrow}</p>
-              <h1 className="spi-world-heading" aria-label={slide.lines.join(' ')}>
-                {slide.lines.map((line, lineIndex) => (
-                  <span key={lineIndex} className={`spi-world-mask ${lineIndex ? 'spi-world-accent' : ''}`} aria-hidden="true">
-                    {line.split(' ').map((word, wordIndex) => (
-                      <span className="spi-world-word" key={wordIndex}>
-                        {Array.from(word).map((letter, letterIndex, letters) => {
-                          const distance = letterIndex - (letters.length - 1) / 2;
-                          return (
-                            <span key={letterIndex} className="spi-world-letter" style={{
-                              '--spread': `${distance * 22}px`,
-                              '--rotation': `${distance * 4}deg`,
-                              '--delay': `${lineIndex * 180 + wordIndex * 90 + Math.abs(distance) * 35}ms`,
-                            }}>{letter}</span>
-                          );
-                        })}
-                      </span>
-                    ))}
-                  </span>
-                ))}
+    <>
+      {intro && <Opening close={() => showIntro(false)} />}
+      <div className="spiStage">
+        <div className="spiPin">
+          <div className="spiVerse" aria-hidden="true">
+            <small>SUJAL PLAY INDUSTRIES &nbsp; / &nbsp; EST. 2005</small>
+            <b>Play.</b>
+            <b>Learn.</b>
+            <b>Grow.</b>
+          </div>
+          <section
+            ref={box}
+            className="spiHero"
+            aria-label="Equipment showcase"
+            onTouchStart={(e) => {
+              start.current = e.touches[0];
+            }}
+            onTouchEnd={(e) => {
+              const a = start.current,
+                b = e.changedTouches[0];
+              if (
+                a &&
+                Math.abs(a.clientX - b.clientX) >
+                  Math.max(45, Math.abs(a.clientY - b.clientY) * 1.4)
+              )
+                move(a.clientX > b.clientX ? 1 : -1);
+            }}
+          >
+            {cards.map((x, i) => (
+              <picture
+                key={i}
+                className={i === index ? "current" : ""}
+                aria-hidden={i !== index}
+                style={{
+                  "--focus": x.focus,
+                  "--side": dir.current > 0 ? "0 0 0 100%" : "0 100% 0 0",
+                }}
+              >
+                <source
+                  media="(max-width:700px)"
+                  srcSet={
+                    mobile.find((m) => m.title.trim().endsWith(String(i + 1)))
+                      ?.image.url || x.src
+                  }
+                />
+                <img
+                  src={x.src}
+                  fetchPriority={i === 0 ? "high" : "low"}
+                  alt={x.label}
+                  onError={(e) => {
+                    const el = e.currentTarget;
+                    if (!el.dataset.retry) {
+                      el.dataset.retry = 1;
+                      el.parentNode
+                        .querySelector("source")
+                        .removeAttribute("srcset");
+                      el.src =
+                        el.currentSrc === new URL(x.src, location.href).href
+                          ? stock[i]
+                          : x.src;
+                    } else if (el.dataset.retry === "1") {
+                      el.dataset.retry = 2;
+                      el.src = stock[i];
+                    }
+                  }}
+                />
+              </picture>
+            ))}
+            <div className="spiCopy">
+              <small key={"k" + index}>{card.label}</small>
+              <h1 className={card.title.length > 19 ? "long" : ""} key={index}>
+                {words.length > 0 && (
+                  <>
+                    {words.join(" ")}
+                    <br />
+                  </>
+                )}
+                {last}
+                <span>.</span>
               </h1>
-              <p className="spi-world-description spi-world-reveal" style={{ '--delay': '330ms' }}>{slide.description}</p>
+              {card.description && <p>{card.description}</p>}
+              <Link to="/products">
+                Explore products <ArrowUpRight size={18} />
+              </Link>
+              <Link className="spiQuote52" to="/contact">Get a quote <ArrowUpRight size={18} /></Link>
+              <button
+                aria-label="Full photo"
+                onClick={() => {
+                  view(true);
+                  dialog.current.showModal();
+                }}
+              >
+                <Maximize2 size={18} />
+              </button>
             </div>
-            <div className="spi-world-actions">
-              <Link to={slide.to} className="spi-world-primary">Explore Products <ArrowUpRight size={17}/></Link>
-              <Link to="/contact" className="spi-world-secondary">Get a Quote</Link>
+            <div className="spiControls">
+              <strong>0{index + 1}</strong>
+              <i>
+                <b
+                  onAnimationEnd={() => {
+                    if (!stopped) move(1);
+                  }}
+                  key={index}
+                  style={{ animationPlayState: stopped ? "paused" : "running" }}
+                />
+              </i>
+              04
+              <button aria-label="Previous photo" onClick={() => move(-1)}>
+                <ArrowLeft />
+              </button>
+              <button aria-label="Next photo" onClick={() => move(1)}>
+                <ArrowRight />
+              </button>
+              <button
+                aria-label={paused ? "Play" : "Pause"}
+                onClick={() => pause(!paused)}
+              >
+                {paused ? <Play /> : <Pause />}
+              </button>
             </div>
-          </div>
-          <div className="spi-world-collection">
-            <div className="spi-world-rail-head">
-              <span>{String(active + 1).padStart(2, '0')}</span>
-              <div className="spi-world-progress" aria-hidden="true"><span style={{ width: `${(active + 1) / slides.length * 100}%` }}/></div>
-              <span>{String(slides.length).padStart(2, '0')}</span>
-              <div className="spi-world-controls">
-                <button type="button" onClick={() => move(-1)} aria-label="Previous collection"><ArrowLeft size={16}/></button>
-                <button type="button" onClick={() => move(1)} aria-label="Next collection"><ArrowRight size={16}/></button>
-                {!reduced && <button type="button" onClick={() => setPaused(p => !p)} aria-label={paused ? 'Resume automatic motion' : 'Pause automatic motion'}>{paused ? <Play size={15}/> : <Pause size={15}/>}</button>}
-              </div>
-            </div>
-            <div className="spi-world-track" ref={rail} aria-label="Featured collections" data-lenis-prevent onPointerEnter={e => { if (e.pointerType === 'mouse') setRailHover(true); }} onPointerLeave={() => setRailHover(false)} onPointerDown={deferRail} onPointerMove={e => { if (e.pointerType === 'touch' || e.buttons) deferRail(); }} onPointerUp={deferRail} onPointerCancel={deferRail} onWheel={deferRail}>
-              {[0, 1, 2].map(group => <div className="spi-world-set" key={group}>{slides.map((item, i) => <button type="button" key={item.name} tabIndex={group === (reduced ? 0 : 1) ? 0 : -1} className={`spi-world-card ${active === i ? 'is-active' : ''}`} onClick={e => { setActive(i); deferRail(); if (e.detail > 0) e.currentTarget.blur(); }} aria-pressed={active === i}><img src={item.image} alt="" decoding="async" draggable="false"/><span>{item.name}</span></button>)}</div>)}
-            </div>
-          </div>
-        </div>
-        <div className="spi-world-bottom">
-          <div className="spi-world-stats" aria-label="Company statistics">
-            {stats.map(([number, label]) => <div className="spi-world-stat" key={label}><strong><span className="sr-only">{number}+</span><Counter end={number} reduced={reduced}/></strong><span>{label}</span></div>)}
-          </div>
-          <button className="spi-world-discover" type="button" onClick={discover}>Discover more <ArrowDown size={16}/></button>
+            <dialog
+              ref={dialog}
+              onClose={() => view(false)}
+              aria-label="Full photograph"
+            >
+              {open && <img src={card.src} alt={card.label} />}
+              <button
+                aria-label="Close photo"
+                onClick={() => dialog.current.close()}
+              >
+                <X />
+              </button>
+            </dialog>
+          </section>
         </div>
       </div>
-    </section>
+      <Facts />
+    </>
   );
 }

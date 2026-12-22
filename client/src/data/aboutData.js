@@ -1,6 +1,6 @@
 
-const asset = (file) =>
-    `${import.meta.env.BASE_URL}about/${file}`;
+const localPhotos=import.meta.glob("/public/about/*",{eager:true,query:"?url",import:"default"});
+const asset = file => localPhotos["/public/about/"+file] || "";
 
 export const aboutData = {
 
@@ -65,7 +65,7 @@ export const aboutData = {
             number: "02",
             title: "Our Manufacturing Facility",
             subtitle: "Where ideas become reality.",
-            image: asset("slide.png"),
+            image: asset("factory-interior.webp"),
             description:
                 "Our in-house manufacturing facility is supported by skilled professionals, modern machinery and organized production units."
         }
@@ -130,7 +130,7 @@ export const aboutData = {
             {
                 number: "03",
                 title: "Surface Finishing",
-                image: asset("slide.png"),
+                image: asset("finishing.webp"),
                 description:
                     "Quality finishing and PU colour coating for a refined product appearance."
             },

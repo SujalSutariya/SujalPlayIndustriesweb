@@ -619,10 +619,10 @@ export default function IndiaPresence() {
 
                         <h2>
 
-                            Creating Happiness.
+                            Based in Bharuch.
 
                             <em>
-                                Across Boundaries.
+                                Working across India.
                             </em>
 
                         </h2>

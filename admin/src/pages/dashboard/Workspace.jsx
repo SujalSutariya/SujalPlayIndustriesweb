@@ -95,7 +95,8 @@ const errorText = (e) =>
   e.response?.data?.message ||
   (!e.isAxiosError && e.message) ||
   "Could not reach the server. Check your connection and retry.";
-function Lookup({ k, n, value, parent, change, required, disabled }) {
+import Guide,{layout,choices,field} from "./Guide";
+function Lookup({ onSlot, k, n, value, parent, change, required, disabled }) {
   const [q, search] = useState(""),
     [rows, set] = useState([]),
     [bad, fail] = useState(false);
@@ -122,6 +123,9 @@ function Lookup({ k, n, value, parent, change, required, disabled }) {
       c.abort();
     };
   }, [k, n, q, parent, value]);
+  useEffect(()=>{
+    if(onSlot)onSlot({id:value,type:rows.find(r=>r.id===value)?.sectionType,label:rows.find(r=>r.id===value)?.slot || ""})
+  },[value,rows,onSlot])
   return (
     <div>
       <input
@@ -173,6 +177,14 @@ function Editor({ k, row, s, write, close, done }) {
     [busy, lock] = useState(false),
     [message, fail] = useState(""),
     [manual, touch] = useState(!!row.id);
+  const [parentSlot,setParentSlot]=useState({});
+  const imageLabel = k.endsWith("SectionItem") ? (parentSlot.id===values.sectionId && parentSlot.label) : s.slots?.[values.type];
+  const supported = n => {
+    if (k==="AboutSection" && values.sectionKey?.startsWith("certification-")) return false;
+    if(s.slots) return !!imageLabel;
+    if(k==="CompanySettings")return n!=="indiaMapMediaId";
+    return !["Testimonial","SeoPage"].includes(k);
+  };
   const hasAlbum = ["Product", "Project"].includes(k);
   const [gallery, arrange] = useState(() => existing(row));
   const [albumDirty, dirty] = useState(false);
@@ -233,7 +245,9 @@ function Editor({ k, row, s, write, close, done }) {
     [preview, show] = useState(false);
   const cert =
     k === "AboutSection" && values.sectionKey?.startsWith("certification-");
-  const order =
+  const sectionType=k.endsWith("SectionItem")?(parentSlot.id===values.sectionId?parentSlot.type:""):values.type;
+  const guided=!cert&&layout(k,sectionType);
+  const order = guided || (
     k === "Product"
       ? [
           "coverMediaId",
@@ -248,7 +262,7 @@ function Editor({ k, row, s, write, close, done }) {
           "isFeatured",
           "status",
         ]
-      : Object.keys(s.fields);
+      : Object.keys(s.fields));
   const draftKey = "spi-v2-" + useAuth().admin.id + "-" + k;
   const [restore, recover] = useState(() =>
     k === "Product" && !row.id && !row._duplicate
@@ -281,6 +295,8 @@ function Editor({ k, row, s, write, close, done }) {
   function choose(n, files) {
     if (files.length > (k === "Product" ? 15 : k === "Project" ? 30 : 1))
       return fail("Too many files selected.");
+    if(files.some(file=>k==="Document"?file.type!=="application/pdf":!["image/jpeg","image/webp","image/png"].includes(file.type)))return fail(k==="Document"?"Choose a public PDF.":"Choose a JPG, PNG or WebP image.");
+    fail("");
     queue((o) => ({ ...o, [n]: files }));
     if (k === "Product" && files.length && !row.id) {
       const info = unpack(files[0]);
@@ -294,6 +310,13 @@ function Editor({ k, row, s, write, close, done }) {
   }
   function change(n, v) {
     const patch = { [n]: v };
+    if(s.slots && (n==="type" || n==="sectionId") && v!==values[n]){
+      const field=k.endsWith("Item")?"mediaId":"coverMediaId";
+      if((values[field]||pending[field]?.length)&&!confirm("Changing section will detach this photo on save. Keep the file in the library and continue?"))return;
+      patch[field]="";
+      queue({});
+      if(n==="type"&&!row.id&&!cert)patch.sectionKey=v.toLowerCase().replaceAll("_","-");
+    }
     if (k === "InstallationLocation" && !row.id && !manual && n === "name")
       patch.slug =
         slug(v) +
@@ -337,6 +360,14 @@ function Editor({ k, row, s, write, close, done }) {
     lock(true);
     fail("");
     const body = { ...values };
+    if(guided){
+      if(!body.itemKey && k.endsWith("SectionItem"))body.itemKey="item-"+crypto.randomUUID();
+      if(!body.sectionKey && k.endsWith("Section") && body.type)body.sectionKey=body.type.toLowerCase().replaceAll("_","-");
+      if(!sectionType){lock(false);fail("Select a section first.");return}
+      if(k.endsWith("SectionItem")&&(!body.title?.trim()||(sectionType==="STATISTICS"&&!body.value?.trim())||(sectionType==="JOURNEY"&&!body.yearLabel?.trim()))){
+        lock(false);fail("Enter the title and any required year or statistic.");return
+      }
+    }
     if (k === "Testimonial" && body.status === "PUBLISHED" && !body.consentAt) {
       lock(false);
       fail("Confirm the customer's permission before publishing.");
@@ -391,7 +422,7 @@ function Editor({ k, row, s, write, close, done }) {
           fail("Saving " + gallery.length + " photos…");
         }
         const media = Object.keys(s.fields).filter(
-          (n) => !hasAlbum && s.fields[n].ref === "Media",
+          (n) => !hasAlbum && supported(n) && s.fields[n].ref === "Media",
         );
         if (
           visible &&
@@ -420,6 +451,13 @@ function Editor({ k, row, s, write, close, done }) {
             else photos.push(id);
           }
           if (body[n] && visible) await publish(body[n]);
+        }
+      }
+      if(guided){
+        for(const n of Object.keys(body)){
+          if(guided.includes(n)||["itemKey","sectionKey"].includes(n))continue;
+          if(row.id && s.fields[n].ref==="Media" && row[n] && body[n]==="")continue;
+          delete body[n];
         }
       }
       await api.post(link(k), {
@@ -480,7 +518,8 @@ function Editor({ k, row, s, write, close, done }) {
           Back to list
         </button>
       </div>
-      {row.id && (
+      {write&&<Guide k={k} t={sectionType} v={values} file={Object.values(pending).flat()[0]} slot={imageLabel} cert={cert}/>}
+      {row.id && !guided && !cert && (
         <button
           type="button"
           onClick={() => navigator.clipboard.writeText(row.id)}
@@ -545,6 +584,7 @@ function Editor({ k, row, s, write, close, done }) {
             {k === "InstallationLocation" && <Pin v={values} set={set} />}
             {order.map((n) => {
               const f = s.fields[n];
+              if(f.ref==="Media"&&!supported(n))return null;
               if (hasAlbum && n === "coverMediaId")
                 return (
                   <Album
@@ -630,7 +670,7 @@ function Editor({ k, row, s, write, close, done }) {
               const required = !f.optional,
                 v = values[n],
                 text =
-                  (cert
+                  (guided && field(sectionType,n)) || (f.ref==="Media" && (imageLabel || (k==="Document"?"Public PDF":""))) || (cert
                     ? {
                         heading: "Certification name",
                         kicker: "Issued by",
@@ -688,6 +728,7 @@ function Editor({ k, row, s, write, close, done }) {
                   )}
                   {f.ref ? (
                     <Lookup
+                      onSlot={n==="sectionId"?setParentSlot:undefined}
                       disabled={props.disabled}
                       key={n}
                       k={k}
@@ -702,7 +743,7 @@ function Editor({ k, row, s, write, close, done }) {
                   ) : f.options ? (
                     <select {...props}>
                       <option value="">Choose…</option>
-                      {f.options.map((o) => (
+                      {(n==="type"?choices(k,f.options,row.type):f.options).map((o) => (
                         <option key={o} value={o}>
                           {title(o)}
                         </option>

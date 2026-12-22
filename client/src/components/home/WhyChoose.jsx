@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import "./WhyChoose.css";
 
 const advantages = [
@@ -33,37 +33,22 @@ function Illustration({ type }) {
 }
 
 export default function WhyChoose() {
-  const root = useRef(null);
-  useEffect(() => {
-    const section = root.current;
-    if (!section || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cards = Array.from(section.querySelectorAll('.wc-card'));
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('wc-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    cards.forEach(card => observer.observe(card));
-    return () => observer.disconnect();
-  }, []);
-  return <section ref={root} className="sh-section sh-ivory wc-section" aria-labelledby="wc-heading">
-    <div className="sh-wrap">
-      <header className="wc-heading">
-        <p className="sh-kicker">BUILT ON EXPERIENCE. DRIVEN BY QUALITY.</p>
-        <h2 id="wc-heading">Why Choose <em>Us?</em></h2>
-        <span className="wc-underline" aria-hidden="true"/>
-        <p className="wc-intro">Since 2005, we have combined manufacturing expertise, quality materials and thoughtful engineering to create durable, safety-focused playground and outdoor fitness equipment that delivers lasting value.</p>
-      </header>
-      <div className="wc-grid">
-        {advantages.map((item, index) => <article key={item.art} className={`wc-card wc-card-${index + 1}${item.dark ? ' wc-dark' : ''}`} style={{ '--wc-delay': `${(index % 3) * 90}ms` }}>
-          <span className="wc-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-          <div className="wc-visual"><Illustration type={item.art}/></div>
-          <div className="wc-copy"><h3>{item.title}</h3><p>{item.text}</p></div>
-        </article>)}
+  const [active,setActive]=useState(0)
+  return <section className="sh-section sh-ivory spiReasons" aria-labelledby="wc-heading">
+    <div className="sh-wrap reasonsLayout">
+      <div className="reasonPanel">
+        <p className="sh-kicker">THE SPI DIFFERENCE</p>
+        <h2 id="wc-heading">Why choose <em>us?</em></h2>
+        <div className="reasonArt" key={active}><Illustration type={advantages[Math.max(0,active)].art}/></div>
       </div>
+      <div>{advantages.map(({title,text,art},i)=>
+        <div className="reason" key={art}>
+          <h3><button aria-expanded={active===i} aria-controls={'answer-'+art} onClick={()=>setActive(active===i?-1:i)}>
+            <small>{String(i+1).padStart(2,'0')}</small>{title}<span aria-hidden="true">{active===i?'−':'+'}</span>
+          </button></h3>
+          <div className="answer" id={'answer-'+art} aria-hidden={active!==i}><div><p>{text}</p></div></div>
+        </div>
+      )}</div>
     </div>
-  </section>;
+  </section>
 }

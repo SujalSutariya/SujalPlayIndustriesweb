@@ -1,0 +1,7 @@
+.ws .spiGuide{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px;margin:16px 0;border:1px solid #8994a338;background:linear-gradient(115deg,#8897aa12,#e5334210);border-radius:20px;grid-column:1/-1}
+.spiGuide div{flex:1 1 200px;overflow-wrap:anywhere}
+.spiGuide img{width:min(180px,100%);object-fit:contain;background:#8881;border-radius:12px}
+.spiGuide span{display:inline-block;padding:5px 10px;border-radius:18px;background:#858fa622;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.ws .spiGuide h3{margin:10px 0 4px;font-size:19px}
+.ws .spiGuide p{margin:5px 0;font-size:14px;line-height:1.5}
+.spiGuide a{display:inline-block;color:inherit;font-size:13px;font-weight:700;margin-top:8px;text-underline-offset:4px}

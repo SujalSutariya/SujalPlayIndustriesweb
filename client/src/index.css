@@ -79,3 +79,4 @@ video {
 .spi-load i{display:none}
 @keyframes spiInk{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @media(prefers-reduced-motion:reduce){.spi-reveal::after{animation:none}}
+.spiPreparing{animation:prep .3s .7s backwards;font:600 14px system-ui}@keyframes prep{from{opacity:0}}

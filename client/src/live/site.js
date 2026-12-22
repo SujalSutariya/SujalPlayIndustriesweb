@@ -194,7 +194,7 @@ const handlers = {
     }));
   },
   homepage(page) {
-    for (const x of page.sections) sections.set(x.sectionKey, x);
+    for (const x of page.sections) sections.set(x.type?.toLowerCase().replaceAll("_","-") || x.sectionKey, x);
   },
   about(page) {
     aboutData.certificates = page.sections
@@ -205,15 +205,28 @@ const handlers = {
         issuer: x.kicker,
         scope: x.description,
       }));
-    for (const x of page.sections) {
+    for (const raw of page.sections) {
+      if(raw.sectionKey.startsWith("certification-"))continue;
+      const x={...raw,sectionKey:raw.type?.toLowerCase().replaceAll("_","-") || raw.sectionKey};
+      if(x.sectionKey==="leadership"){
+        if(x.heading)aboutData.leadership.name=x.heading;
+        if(x.highlight)aboutData.leadership.designation=x.highlight;
+        if(x.description)aboutData.leadership.description=x.description;
+      }
+      if(["philosophy","infrastructure"].includes(x.sectionKey)&&x.description?.trim())
+        aboutData[x.sectionKey].paragraphs=x.description.split(/\r?\n/).filter(p=>p.trim());
+      if(x.sectionKey==="philosophy"){
+        if(x.highlight)aboutData.philosophy.slogan=x.highlight;
+        if(x.kicker)aboutData.philosophy.kicker=x.kicker;
+      }
       const cover = photo(x.image);
       if (
         cover &&
         ["leadership", "infrastructure", "philosophy"].includes(x.sectionKey)
       )
         aboutData[x.sectionKey].image = cover;
-      if (cover && ["introduction", "facilities"].includes(x.sectionKey))
-        aboutData.facilities[0].image = cover;
+      if(cover && x.sectionKey==="introduction")aboutData.introPhoto=cover;
+      if(cover && x.sectionKey==="facilities")aboutData.factoryPhoto=cover;
       if (x.items?.length) {
         const rows = x.items.map((a, i) => ({
           ...a,
@@ -251,6 +264,8 @@ const handlers = {
     }
   },
   company(c) {
+    const icon=photo(c.branding?.favicon);
+    if(icon)document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(el=>{el.removeAttribute("type");el.href=icon});
     for (const [n, v] of Object.entries({
       name: c.companyName,
       logo: photo(c.branding?.logo),

@@ -1,4 +1,5 @@
 
+import playPhoto from "../assets/products/multy.png";
 import { useState } from "react";
 
 import { Link } from "react-router-dom";
@@ -84,25 +85,28 @@ function AboutImage({
   alt,
   className = "",
   Icon = ImageOff,
+  backup = "",
   eager = false
 }) {
 
   const [failedSrc, setFailedSrc] =
     useState("");
 
+  if(className==="spa-intro-inset" && (!src || failedSrc===src))return null;
+  const display=failedSrc && failedSrc===backup ? "" : src && failedSrc!==src ? src : backup;
   return (
 
     <div
       className={`spa-image ${className}`}
     >
 
-      {src && failedSrc !== src ? (
+      {display && failedSrc!==display ? (
 
         <img
-          src={src}
+          src={display}
           alt={alt}
           loading={eager ? "eager" : "lazy"}
-          onError={() => setFailedSrc(src)}
+          onError={() => setFailedSrc(display)}
         />
 
       ) : (
@@ -114,7 +118,7 @@ function AboutImage({
             strokeWidth={.8}
           />
 
-          <span>{alt}</span>
+          <span>Sujal Play Industries</span>
 
         </div>
 
@@ -285,7 +289,7 @@ function CompanyIntroduction() {
 
             <AboutImage
               src={
-                aboutData.facilities[0].image
+                aboutData.introPhoto || aboutData.facilities[0]?.image
               }
               alt="Sujal Play Industries office"
               Icon={Building2}
@@ -294,7 +298,7 @@ function CompanyIntroduction() {
 
             <AboutImage
               src={
-                aboutData.facilities[1]?.image || aboutData.facilities[0]?.image
+                aboutData.factoryPhoto || aboutData.facilities[1]?.image || aboutData.infrastructure.image
               }
               alt="Our manufacturing facility"
               Icon={Factory}
@@ -619,7 +623,7 @@ function ManufacturingInfrastructure() {
           >
 
             <AboutImage
-              key={unit.image}
+              key={unit.id || unit.title}
               src={unit.image}
               alt={unit.title}
               Icon={Factory}
@@ -909,6 +913,7 @@ function CompanyPhilosophy() {
 
         <AboutImage
           src={aboutData.philosophy.image}
+          backup={playPhoto}
           alt="Children enjoying playground equipment"
         />
 
@@ -919,7 +924,7 @@ function CompanyPhilosophy() {
           <Reveal>
 
             <p className="spa-kicker">
-              MORE THAN JUST PLAY
+              {aboutData.philosophy.kicker || "MORE THAN JUST PLAY"}
             </p>
 
             <h2>

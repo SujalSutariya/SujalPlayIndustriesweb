@@ -1,3 +1,4 @@
+import Motion from "../components/common/Motion";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "../components/layout/MainLayout";
@@ -10,8 +11,6 @@ import Contact from "../pages/Contact";
 import ProjectDetails from "../pages/ProjectDetails";
 import Gallery from "../pages/Gallery";
 
-
-
 import CategoryPage from "../pages/CategoryPage";
 import ProductDetails from "../pages/ProductDetails";
 import Enquiry from "../pages/Enquiry";
@@ -19,20 +18,15 @@ import Enquiry from "../pages/Enquiry";
 function AppRoutes() {
   return (
     <BrowserRouter>
-    
+      <Motion />
+
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/products" element={<Products />} />
-          <Route
-            path="/products"
-            element={<Products />}
-          />
+          <Route path="/products" element={<Products />} />
 
-          <Route
-            path="/products/:category"
-            element={<CategoryPage />}
-          />
+          <Route path="/products/:category" element={<CategoryPage />} />
 
           <Route
             path="/products/:category/:productSlug"
@@ -42,28 +36,15 @@ function AppRoutes() {
             path="/products/:category/:product"
             element={<ProductDetails />}
           />
-          <Route
-            path="/projects"
-            element={<Projects />}
-          />
+          <Route path="/projects" element={<Projects />} />
 
-          <Route
-            path="/projects/:projectSlug"
-            element={<ProjectDetails />}
-          />
+          <Route path="/projects/:projectSlug" element={<ProjectDetails />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
         </Route>
-        <Route
-          path="/enquiry"
-          element={<Enquiry />}
-        />
-
+        <Route path="/enquiry" element={<Enquiry />} />
       </Routes>
-      
-      
-
     </BrowserRouter>
   );
 }

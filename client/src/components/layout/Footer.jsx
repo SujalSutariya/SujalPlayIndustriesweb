@@ -1,3 +1,4 @@
+import Signature from "../home/Signature";
 
 import { useState } from "react";
 
@@ -515,31 +516,8 @@ export default function Footer() {
                 </div>
 
 
-                {/* BRAND MOTTO */}
-                {/* BRAND MOTTO */}
-
-                <div className="spf-motto">
-
-                    <div>
-
-                        <span>
-                            Khishiyon ka Khajana
-                        </span>
-
-                        <p>
-                            Play.{" "}
-                            <em>Learn.</em>{" "}
-                            Grow.
-                        </p>
-
-                    </div>
-
-                    <span className="spf-motto-small">
-                        KHUSHIYON KA KHAZANA...
-                    </span>
-
-                </div>
-
+                <Signature/>
+                <div style={{textAlign:"center",padding:"18px 0",letterSpacing:".12em"}}>Khushiyon Ka Khajana</div>
                 {/* COPYRIGHT */}
 
                 <div className="spf-bottom">

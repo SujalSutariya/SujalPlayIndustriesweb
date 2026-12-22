@@ -1,4 +1,6 @@
+import useLiquid from "./useLiquid";
 import {
+    useLayoutEffect,
     useState,
     useEffect,
     useRef
@@ -514,6 +516,10 @@ function MegaMenu({ onClose }) {
 ========================================= */
 
 function MobileMenu({ onClose }) {
+    const {pathname}=useLocation()
+    const here = pathname.startsWith("/products")
+    const menu=useRef(null)
+    useLiquid(menu,pathname,true)
 
     const [productsOpen, setProductsOpen] =
         useState(false);
@@ -526,7 +532,7 @@ function MobileMenu({ onClose }) {
     return (
 
         <motion.div
-            id="spi-mobile-menu"
+            ref={menu} id="spi-mobile-menu"
             className="spn-mobile-menu"
             initial={
                 reduced
@@ -546,10 +552,11 @@ function MobileMenu({ onClose }) {
             }}
         >
 
+            <canvas className="water" aria-hidden="true"/>
             <NavLink
                 to="/"
                 end
-                onClick={onClose}
+                onClick={pathname==="/"?onClose:undefined}
                 className="spn-mobile-link"
             >
                 Home
@@ -558,7 +565,7 @@ function MobileMenu({ onClose }) {
 
             <button
                 type="button"
-                className="spn-mobile-link"
+                className={here?"spn-mobile-link spnCurrent":"spn-mobile-link"}
                 aria-expanded={productsOpen}
                 onClick={() =>
                     setProductsOpen((current) => !current)
@@ -624,7 +631,7 @@ function MobileMenu({ onClose }) {
                 <NavLink
                     key={item.path}
                     to={item.path}
-                    onClick={onClose}
+                    onClick={pathname===item.path?onClose:undefined}
                     className="spn-mobile-link"
                 >
 
@@ -676,21 +683,7 @@ function MobileMenu({ onClose }) {
    MAIN NAVBAR
 ========================================= */
 
-export default function Navbar() {
-
-    const location = useLocation();
-
-    return (
-        <NavbarContent
-            key={`${location.pathname}${location.search}`}
-        />
-    );
-
-}
-
-function NavbarContent() {
-
-    const location = useLocation();
+export default function Navbar() {    const location = useLocation();
 
     const navbarRef = useRef(null);
 
@@ -722,10 +715,15 @@ function NavbarContent() {
     };
 
 
-    /* CLOSE MENUS ON ROUTE CHANGE */
-
-
-
+    const rail = useRef(null)
+    useLayoutEffect(()=>{
+        setMegaOpen(false)
+        setNavHidden(false)
+        if(!mobileOpen)return
+        const id=setTimeout(()=>setMobileOpen(false),matchMedia("(prefers-reduced-motion: reduce)").matches?0:485)
+        return ()=>clearTimeout(id)
+    },[location.pathname,location.search])
+    useLiquid(rail,location.pathname)
 
     /* SMART SCROLL DETECTION */
 
@@ -748,10 +746,10 @@ function NavbarContent() {
             const difference =
                 currentY - lastY;
 
-            setScrolled(currentY > 40);
+            setScrolled(currentY > 4);
 
             // Always visible near the top.
-            if (currentY <= 80) {
+            if (currentY <= 180) {
 
                 setNavHidden(false);
 
@@ -822,7 +820,7 @@ function NavbarContent() {
 
         };
 
-    }, [megaOpen, mobileOpen]);
+    }, [megaOpen, mobileOpen, location.pathname]);
 
 
     /* OUTSIDE CLICK AND ESCAPE */
@@ -882,7 +880,7 @@ function NavbarContent() {
 
         };
 
-    }, [megaOpen, mobileOpen]);
+    }, [megaOpen, mobileOpen, location.pathname]);
 
 
     /* CLOSE MENUS WHEN SCREEN SIZE CHANGES */
@@ -919,7 +917,7 @@ function NavbarContent() {
 
         <header
             ref={navbarRef}
-            className={`spn-header ${scrolled ? "is-scrolled" : ""} ${navHidden ? "is-hidden" : ""}`}
+            className={`spn-header spn43 ${scrolled || location.pathname !== "/" ? "is-scrolled" : ""} ${navHidden ? "is-hidden" : ""}`}
             onFocusCapture={() => setNavHidden(false)}
         >
 
@@ -932,40 +930,22 @@ function NavbarContent() {
                     <BrandLogo />
 
                     <nav
-                        className="spn-desktop-nav"
+                        ref={rail} className="spn-desktop-nav"
                         aria-label="Main navigation"
                     >
 
-                        <NavLink to="/" end>
+                        <canvas className="water" aria-hidden="true"/><NavLink to="/" end>
                             Home
                         </NavLink>
 
-                        <button
-                            ref={productButtonRef}
-                            type="button"
-                            className={`spn-products-trigger ${isProductsPage || megaOpen
-                                ? "is-active"
-                                : ""
-                                }`}
-                            aria-expanded={megaOpen}
-                            aria-controls="spi-products-mega-menu"
-                            onClick={() =>
-                                setMegaOpen((current) => !current)
-                            }
-                        >
-
-                            Products
-
-                            <ChevronDown
-                                size={15}
-                                className={
-                                    megaOpen
-                                        ? "spn-rotate"
-                                        : ""
-                                }
-                            />
-
-                        </button>
+                        <div className={'spnGroup'+(isProductsPage?' selected':'')}>
+                            <NavLink to="/products" onClick={()=>setMegaOpen(false)}>Products</NavLink>
+                            <button ref={productButtonRef} type="button" aria-label="Product categories"
+                                aria-expanded={megaOpen} aria-controls="spi-products-mega-menu"
+                                onClick={()=>setMegaOpen(v=>!v)}>
+                                <ChevronDown size={15} className={megaOpen?'spn-rotate':''}/>
+                            </button>
+                        </div>
 
                         {navigation.slice(1).map((item) => (
 

@@ -1,6 +1,16 @@
 import schema from "./resources.js";
 import { Prisma } from "@prisma/client";
 import { createHash } from "node:crypto";
+const slots = {
+  AboutSection:{HERO:"About banner",INTRODUCTION:"Main introduction photo",FACILITIES:"Factory inset photo",INFRASTRUCTURE:"Infrastructure banner",LEADERSHIP:"Founder portrait",PHILOSOPHY:"Play. Learn. Grow. banner"},
+  HomepageSection:{HERO:"First slide",ABOUT:"Our story photo"},
+  AboutSectionItem:{FACILITIES:"Facility photo",INFRASTRUCTURE:"Unit photo"},
+  HomepageSectionItem:{HERO:"Slideshow photo",MANUFACTURING:"Process step photo"}
+};
+function slot(k,r){
+ if(!r || r.sectionKey?.startsWith("certification-"))return "";
+ return slots[k]?.[r.type] || "";
+}
 const tagKey = "spi_product_badges_v3";
 const allowedTags = [
   "Best seller",
@@ -245,7 +255,7 @@ export function makeWorkspace(router, db, can) {
           })
         : [];
       return {
-        s,
+        s: {...s,slots:slots[k]},
         total,
         write: access(admin.role, k, true),
         rows: rows.map((r) => ({
@@ -276,12 +286,17 @@ export function makeWorkspace(router, db, can) {
       const filter = where(ref);
       if (ref === "Media") {
         filter.isPublic = true;
-        if (field !== "mediaId") filter.type = "IMAGE";
+        if (field !== "mediaId" || slots[k]) filter.type = "IMAGE";
         if (k === "Document") filter.type = "DOCUMENT";
       }
       if (ref === "AdminUser") filter.status = "ACTIVE";
       if (ref === "Subcategory" && uuid(query.parent))
         filter.categoryId = query.parent;
+      if(field==="sectionId" && ref==="AboutSection"){
+        filter.type={in:["FACILITIES","INFRASTRUCTURE","STATISTICS","JOURNEY","VISION_MISSION_GOAL"]};
+        filter.NOT={sectionKey:{startsWith:"certification-"}};
+      }
+      if(field==="sectionId" && ref==="HomepageSection") filter.type={in:["HERO","MANUFACTURING"]};
       const names = {
         Media: ["originalName"],
         AdminUser: ["name"],
@@ -298,6 +313,7 @@ export function makeWorkspace(router, db, can) {
         }));
       const model = table(db, ref),
         select = Object.fromEntries(["id", ...names].map((n) => [n, true]));
+      if(slots[k] && field==="sectionId") select.type=true;
       const list = await model.findMany({
         where: filter,
         select,
@@ -311,7 +327,7 @@ export function makeWorkspace(router, db, can) {
         });
         if (r) list.unshift(r);
       }
-      return list.map((r) => ({ id: r.id, text: label(r) }));
+      return list.map((r) => ({ id: r.id, text: label(r), ...(field==="sectionId"?{slot:slot(k,r),sectionType:r.type}:{}) }));
     }),
   );
   router.post(
@@ -367,6 +383,13 @@ export function makeWorkspace(router, db, can) {
               data[n] = parse(n, f, values[n]);
             }
             const row = { ...old, ...data };
+            if(slots[k]){
+              const item=k.endsWith("Item"), field=item?"mediaId":"coverMediaId";
+              if(row[field] && (row[field]!==old?.[field] || row.sectionId!==old?.sectionId || row.type!==old?.type)){
+                const parent=item?await table(tx,k.slice(0,-4)).findUnique({where:{id:row.sectionId}}):row;
+                check(slot(k,parent),"This section does not display an image. Remove the photo before changing its type.");
+              }
+            }
             if (k === "ProductSpecification")
               check(
                 row.key !== tagKey && old?.key !== tagKey,
@@ -445,7 +468,7 @@ export function makeWorkspace(router, db, can) {
               if (ref === "Media") {
                 if (row.status !== "DRAFT" || !can(admin.role, "media.manage"))
                   filter.isPublic = true;
-                if (n !== "mediaId") filter.type = "IMAGE";
+                if (n !== "mediaId" || slots[k]) filter.type = "IMAGE";
                 if (k === "Document") filter.type = "DOCUMENT";
               }
               if (ref === "AdminUser") filter.status = "ACTIVE";
